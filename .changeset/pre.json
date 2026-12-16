@@ -1,14 +1,4 @@
 {
   "mode": "pre",
-  "tag": "beta",
-  "initialVersions": {
-    "notion-api-wrapper": "6.0.0"
-  },
-  "changesets": [
-    "calm-carpets-greet",
-    "eighty-colts-buy",
-    "great-sloths-know",
-    "sync-notion-types",
-    "wild-geese-relax"
-  ]
+  "tag": "beta"
 }
