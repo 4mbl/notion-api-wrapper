@@ -7,6 +7,7 @@ import { retrievePage } from './api/pages/retrieve.js';
 import { trashPage } from './api/pages/trash.js';
 import { updatePage } from './api/pages/update.js';
 import { NOTION_VERSION } from './constants.js';
+import { NotionDataSource, type DataSourceOptions } from './data-iterator.js';
 import {
   getNotionFetch,
   resolveRetryOptions,
@@ -19,11 +20,19 @@ import type {
   RetryOptions,
 } from './naw-types.js';
 
+import type { PageObjectResponse } from './notion-types/index.js';
+import { PageBuilder } from './page-builder.js';
+
 type NotionClientOptions = Omit<RequestOptions, 'fetch'> & {
   /** Default fetch implementation for this client. Per-call overrides take precedence. */
   fetch?: FetchOptions['fetch'];
   retry?: boolean | RetryOptions;
 };
+
+type ClientIteratorOptions = Omit<
+  DataSourceOptions,
+  'notionToken' | 'notionVersion' | 'yieldSize'
+>;
 
 export class NotionClient {
   #notionToken?: string;
@@ -46,7 +55,7 @@ export class NotionClient {
     this.#fetch = options?.fetch;
   }
 
-  #requestOptions(options?: FetchOptions, readOnly = false): RequestOptions {
+  #requestOptions(options?: FetchOptions, readOnly?: boolean): RequestOptions {
     const fetch = options?.fetch ?? this.#fetch ?? getNotionFetch();
 
     return {
@@ -58,7 +67,30 @@ export class NotionClient {
     };
   }
 
+  #iterateDataSource(
+    id: string,
+    options?: ClientIteratorOptions & { yieldSize?: 1 },
+  ): AsyncIterableIterator<PageObjectResponse>;
+  #iterateDataSource<Y extends number>(
+    id: string,
+    options: ClientIteratorOptions & { yieldSize: Y },
+  ): AsyncIterableIterator<
+    Y extends 1 ? PageObjectResponse : PageObjectResponse[]
+  >;
+  #iterateDataSource(
+    id: string,
+    options?: ClientIteratorOptions & { yieldSize?: number },
+  ): AsyncIterableIterator<PageObjectResponse | PageObjectResponse[]> {
+    return new NotionDataSource(id).iterator({
+      ...options,
+      ...this.#requestOptions(options, true),
+      yieldSize: options?.yieldSize ?? 1,
+    });
+  }
+
   readonly dataSources = {
+    iterator: this.#iterateDataSource.bind(this),
+
     retrieve: (
       id: Parameters<typeof retrieveDataSource>[0],
       options?: FetchOptions,
@@ -89,6 +121,10 @@ export class NotionClient {
   };
 
   readonly pages = {
+    builder: (id: string, options?: FetchOptions) => {
+      return new PageBuilder(id, this.#requestOptions(options));
+    },
+
     create: (
       body: Parameters<typeof createPage>[0],
       options?: FetchOptions,

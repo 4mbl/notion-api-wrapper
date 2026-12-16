@@ -2,4 +2,4 @@
 'notion-api-wrapper': minor
 ---
 
-Add opt-in automatic retries to `NotionDataSource` and its iterators.
+Add a data source iterator and page builder to `NotionClient`.

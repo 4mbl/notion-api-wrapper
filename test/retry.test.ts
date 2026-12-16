@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { NotionClient, NotionDataSource, retrievePage } from '../src';
+import { NotionClient, retrievePage } from '../src';
 
 const id = '8b00d89e35574a3780afa2e929d7a80c';
 const options = { notionToken: 'test-token' };
@@ -279,7 +279,7 @@ test('an empty retry object uses defaults and zero retries disables replay', asy
   expect(fetch).toHaveBeenCalledTimes(4);
 });
 
-test('an iterator retries metadata and resumes a rate-limited query at the same cursor', async () => {
+test('a client iterator retries metadata and resumes a rate-limited query at the same cursor', async () => {
   const defaultFetch = vi.fn();
   const nextPage = { object: 'page', id: '00000000000000000000000000000002' };
   const fetch = vi
@@ -300,9 +300,13 @@ test('an iterator retries metadata and resumes a rate-limited query at the same 
       }),
     );
 
-  const source = new NotionDataSource(id, { ...options, fetch: defaultFetch });
+  const notion = new NotionClient({
+    ...options,
+    fetch: defaultFetch,
+    retry: { retries: 1 },
+  });
   const result = Array.fromAsync(
-    source.iterator({ fetch, retry: { retries: 1 } }),
+    notion.dataSources.iterator(id, { fetch, yieldSize: 2 }),
   );
   await vi.advanceTimersByTimeAsync(999);
 
@@ -327,37 +331,63 @@ test('an iterator retries metadata and resumes a rate-limited query at the same 
   expect(defaultFetch).not.toHaveBeenCalled();
 
   await vi.advanceTimersByTimeAsync(1);
-  await expect(result).resolves.toEqual([page, nextPage]);
+  await expect(result).resolves.toEqual([[page, nextPage]]);
   expect(fetch.mock.calls.slice(4)).toEqual([nextQuery]);
 });
 
-test('an iterator inherits retries and can disable them for one iteration', async () => {
-  vi.useRealTimers();
-
+test('a client iterator makes one attempt when retries are disabled', async () => {
   const fetch = vi
     .fn<typeof globalThis.fetch>()
-    .mockResolvedValueOnce(errorResponse(429, 'rate_limited', '0'))
-    .mockResolvedValueOnce(errorResponse(429, 'rate_limited', '0'))
-    .mockResolvedValueOnce(
-      Response.json({ results: [page], has_more: false, next_cursor: null }),
-    );
-  const source = new NotionDataSource(id, {
-    ...options,
-    fetch,
-    retry: { retries: 1 },
+    .mockResolvedValue(errorResponse(429, 'rate_limited', '0'));
+  const notion = new NotionClient({ ...options, fetch, retry: false });
+  const iterator = notion.dataSources.iterator(id, {
     sort: { property: 'title', direction: 'ascending' },
   });
 
-  await expect(source.iterator({ retry: false }).next()).rejects.toMatchObject({
-    status: 429,
-  });
+  await expect(iterator.next()).rejects.toMatchObject({ status: 429 });
   expect(fetch).toHaveBeenCalledTimes(1);
+});
 
-  await expect(source.iterator().next()).resolves.toEqual({
-    done: false,
-    value: page,
+test('a client builder retries reads and rate-limited writes but surfaces write server errors', async () => {
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(errorResponse(503, 'service_unavailable', '0'))
+    .mockResolvedValueOnce(Response.json(page))
+    .mockResolvedValueOnce(errorResponse(429, 'rate_limited', '0'))
+    .mockResolvedValueOnce(Response.json(page))
+    .mockResolvedValueOnce(errorResponse(503, 'service_unavailable', '0'));
+  const notion = new NotionClient({ ...options, fetch, retry: true });
+  const builder = notion.pages.builder(id).title('Retry example');
+
+  const read = builder.fetch(id);
+  await vi.runAllTimersAsync();
+  await expect(read).resolves.toEqual(page);
+
+  const update = builder.update(id);
+  await vi.runAllTimersAsync();
+  await expect(update).resolves.toEqual(page);
+
+  const failure = expect(builder.update(id)).rejects.toMatchObject({
+    status: 503,
   });
-  expect(fetch).toHaveBeenCalledTimes(3);
+  await vi.runAllTimersAsync();
+  await failure;
+
+  expect(fetch.mock.calls.map(([, init]) => init?.method)).toEqual([
+    'GET',
+    'GET',
+    'PATCH',
+    'PATCH',
+    'PATCH',
+  ]);
+  expect(fetch.mock.calls[0]).toEqual(fetch.mock.calls[1]);
+  expect(fetch.mock.calls[2]).toEqual(fetch.mock.calls[3]);
+  expect(
+    new Headers(fetch.mock.calls[2]?.[1]?.headers).get('Authorization'),
+  ).toBe('Bearer test-token');
+  expect(JSON.parse(String(fetch.mock.calls[2]?.[1]?.body))).toMatchObject({
+    properties: { Name: { title: [{ text: { content: 'Retry example' } }] } },
+  });
 });
 
 function errorResponse(status: number, code: string, retryAfter?: string) {
