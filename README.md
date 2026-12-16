@@ -401,6 +401,17 @@ for await (const chunk of ds.iterator({ batchSize: 10, yieldSize: 2 })) {
 }
 ```
 
+Enable [automatic retries](#automatic-retries) for one iterator with `iterator({ retry: true })`, or pass `retry: true` to `NotionDataSource` to apply the policy to its metadata reads and iterators. Either option accepts the same retry configuration as `NotionClient`. Pass `retry: false` to an iterator to override an enabled default. Retries replay the failed request at the same pagination cursor.
+
+```ts
+import { NotionDataSource } from 'notion-api-wrapper';
+
+const ds = new NotionDataSource(DATA_SOURCE_ID);
+for await (const page of ds.iterator({ retry: true })) {
+  console.log(page.id);
+}
+```
+
 You can also pass a custom response type to the `NotionDataSource` constructor. This can enable more specifc types with the cost of type safety.
 
 ```ts

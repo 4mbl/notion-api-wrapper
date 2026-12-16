@@ -1,6 +1,15 @@
 import { queryDataSource } from './api/data-sources/query.js';
 import { retrieveDataSource } from './api/data-sources/retrieve.js';
-import type { QueryOptions } from './naw-types.js';
+import {
+  getNotionFetch,
+  resolveRetryOptions,
+  withNotionRetries,
+} from './internal/fetch-with-retry.js';
+import type {
+  QueryOptions,
+  RequestOptions,
+  RetryOptions,
+} from './naw-types.js';
 import type * as Notion from './notion-types/index.js';
 import { validateObjectId } from './validation.js';
 
@@ -9,13 +18,15 @@ const DEFAULT_YIELD_SIZE = 1;
 export type DataSourceOptions = QueryOptions & {
   /** How many items to yield at a time. Defaults to `1`. */
   yieldSize?: number;
+  /** Enables retries for data-source reads. Iterator options override the default. */
+  retry?: boolean | RetryOptions;
 };
 
 export class NotionDataSource<
   T extends Notion.PageObjectResponse = Notion.PageObjectResponse,
 > {
   #dataSourceId: string;
-  #queryOptions: QueryOptions;
+  #queryOptions: Omit<DataSourceOptions, 'yieldSize'>;
   #primaryProperty: string | undefined;
   #properties: Notion.GetDataSourceResponse['properties'] | undefined;
   #yieldSize: number | undefined;
@@ -33,7 +44,7 @@ export class NotionDataSource<
 
     this.#dataSourceId = dataSourceId;
     const { yieldSize, ...rest } = options ?? {};
-    this.#queryOptions = rest ?? {};
+    this.#queryOptions = rest;
     this.#yieldSize = yieldSize;
   }
 
@@ -44,25 +55,38 @@ export class NotionDataSource<
     options: DataSourceOptions & { yieldSize: Y },
   ): NotionDataSourceIterator<T, Y>;
   iterator(options?: DataSourceOptions): NotionDataSourceIterator<T, number> {
-    const yieldSize =
-      options?.yieldSize ?? this.#yieldSize ?? DEFAULT_YIELD_SIZE;
-    return new NotionDataSourceIterator<T, typeof yieldSize>(this, {
+    const { yieldSize, ...iteratorOptions } = options ?? {};
+    const queryOptions = getDataSourceQueryOptions({
       ...this.#queryOptions,
-      ...options,
-      yieldSize,
+      ...iteratorOptions,
+      retry: iteratorOptions.retry ?? this.#queryOptions.retry,
     });
+
+    return new NotionDataSourceIterator(
+      this,
+      queryOptions,
+      yieldSize ?? this.#yieldSize ?? DEFAULT_YIELD_SIZE,
+    );
   }
 
-  async getProperties() {
+  async getProperties(
+    {
+      notionToken,
+      notionVersion,
+      fetch,
+    }: RequestOptions = getDataSourceQueryOptions(this.#queryOptions),
+  ) {
     const data = await retrieveDataSource(this.#dataSourceId, {
-      notionToken: this.#queryOptions.notionToken,
+      notionToken,
+      notionVersion,
+      fetch,
     });
     this.#properties = data.properties;
   }
 
-  async getPrimaryPropertyId() {
+  async getPrimaryPropertyId(options?: RequestOptions) {
     if (this.#primaryProperty) return this.#primaryProperty;
-    if (!this.#properties) await this.getProperties();
+    if (!this.#properties) await this.getProperties(options);
     if (!this.#properties) return undefined;
 
     const columnsArray = Object.keys(this.#properties).map((key) => ({
@@ -78,8 +102,7 @@ export class NotionDataSource<
 class NotionDataSourceIterator<
   T extends Notion.PageObjectResponse,
   Y extends number,
-> implements AsyncIterableIterator<Y extends 1 ? T : T[]>
-{
+> implements AsyncIterableIterator<Y extends 1 ? T : T[]> {
   #moreToFetch = true;
   #cursor: string | undefined | null;
   #dataSource: NotionDataSource<T>;
@@ -89,13 +112,13 @@ class NotionDataSourceIterator<
 
   constructor(
     dataSource: NotionDataSource<T>,
-    options: DataSourceOptions & { yieldSize: Y },
+    queryOptions: QueryOptions,
+    yieldSize: Y,
   ) {
     this.#cursor = undefined;
     this.#dataSource = dataSource;
-    const { yieldSize, ...rest } = options;
+    this.#queryOptions = queryOptions;
     this.#yieldSize = yieldSize;
-    this.#queryOptions = rest;
   }
 
   [Symbol.asyncIterator](): AsyncIterableIterator<Y extends 1 ? T : T[]> {
@@ -147,7 +170,8 @@ class NotionDataSourceIterator<
 
     const queryOptions = { ...this.#queryOptions };
     if (!queryOptions.sort) {
-      const primaryProperty = await this.#dataSource.getPrimaryPropertyId();
+      const primaryProperty =
+        await this.#dataSource.getPrimaryPropertyId(queryOptions);
       if (primaryProperty) {
         queryOptions.sort = {
           direction: 'ascending',
@@ -164,4 +188,21 @@ class NotionDataSourceIterator<
     if (!response.hasMore) this.#moreToFetch = false;
     return response.results as T[];
   }
+}
+
+function getDataSourceQueryOptions({
+  retry,
+  ...options
+}: Omit<DataSourceOptions, 'yieldSize'>): QueryOptions {
+  if (!retry) return options;
+
+  const fetch = getNotionFetch(options);
+  return {
+    ...options,
+    fetch: withNotionRetries(
+      fetch,
+      true,
+      resolveRetryOptions(retry === true ? {} : retry),
+    ),
+  };
 }
