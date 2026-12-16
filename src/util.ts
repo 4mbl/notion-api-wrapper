@@ -152,7 +152,7 @@ function simplifyProp(
       if (prop.formula.type === 'number') return prop.formula.number;
       if (prop.formula.type === 'boolean') return prop.formula.boolean;
       if (prop.formula.type === 'date') return prop.formula.date?.start ?? null;
-      return prop.formula;
+      return null;
     case 'relation':
       return prop.relation?.map((relation: { id: string }) => relation.id);
     case 'rollup':
@@ -168,7 +168,7 @@ function simplifyProp(
       } else if (prop.rollup.type === 'number') {
         return prop.rollup.number;
       }
-      return prop.rollup;
+      return null;
     case 'created_time':
       return prop.created_time;
     case 'created_by':
