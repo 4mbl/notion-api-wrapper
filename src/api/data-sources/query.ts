@@ -4,6 +4,7 @@ import {
   NotionError,
   type NotionErrorResponse,
 } from '../../internal/errors.js';
+import { getNotionFetch } from '../../internal/fetch-with-retry.js';
 import type { QueryOptions } from '../../naw-types.js';
 import type * as Notion from '../../notion-types/index.js';
 import { processQueryData } from '../../util.js';
@@ -20,6 +21,7 @@ export async function queryDataSource(
   validateApiVersion(options?.notionVersion);
 
   const apiKey = getApiKey(options);
+  const request = getNotionFetch(options);
 
   const limit = options?.limit ?? Infinity;
 
@@ -34,7 +36,7 @@ export async function queryDataSource(
       in_trash: options?.includeTrashed,
     };
 
-    const response = await fetch(
+    const response = await request(
       `https://api.notion.com/v1/data_sources/${id}/query`,
       {
         method: 'POST',
