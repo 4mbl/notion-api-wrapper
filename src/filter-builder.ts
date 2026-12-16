@@ -1,4 +1,4 @@
-import type * as Notion from './notion-types.js';
+import type * as Notion from './notion-types/index.js';
 
 export type BuiltFilter = Notion.QueryDataSourceParameters['filter'];
 

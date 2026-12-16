@@ -21,5 +21,5 @@ export * from './util.js';
 
 // types
 export * from './naw-types.js';
-import * as NotionTypes from './notion-types.js';
+import * as NotionTypes from './notion-types/index.js';
 export type { NotionTypes };
