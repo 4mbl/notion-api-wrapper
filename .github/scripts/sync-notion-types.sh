@@ -79,7 +79,7 @@ EOF
 
     git push --force-with-lease origin "$new_branch"
 
-    pr_title="$sync_commit_message ($branch)"
+    pr_title="[$branch] $sync_commit_message"
     existing_pr=$(gh pr list --head "$new_branch" --json number --jq '.[0].number')
     if [[ -n "$existing_pr" ]]; then
       gh pr edit "$existing_pr" --title "$pr_title"
