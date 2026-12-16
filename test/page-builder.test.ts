@@ -2,7 +2,10 @@ import { afterAll, afterEach, beforeEach, expect, test } from 'vitest';
 
 import 'dotenv/config';
 import { NotionDataSource, PageBuilder, trashPage } from '../src';
-import { __cleanupOldDataSourcePages } from './test-utils';
+import {
+  __cleanupOldDataSourcePages,
+  LIVE_TEST_TIMEOUT_MS,
+} from './test-utils';
 
 const TESTING_TOKEN = process.env.TESTING_NOTION_TOKEN;
 if (!TESTING_TOKEN) throw new Error('TESTING_NOTION_TOKEN not set.');
@@ -31,7 +34,7 @@ afterAll(async () => {
     dataSourceId: BUILDER_TESTING_DATA_SOURCE_ID,
     apiKey: TESTING_TOKEN!,
   });
-});
+}, LIVE_TEST_TIMEOUT_MS);
 
 /* END SETUP ============================== */
 

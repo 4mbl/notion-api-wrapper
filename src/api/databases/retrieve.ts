@@ -4,6 +4,7 @@ import {
   NotionError,
   type NotionErrorResponse,
 } from '../../internal/errors.js';
+import { getNotionFetch } from '../../internal/fetch-with-retry.js';
 import type { QueryOptions } from '../../naw-types.js';
 import type * as Notion from '../../notion-types/index.js';
 
@@ -13,8 +14,9 @@ export async function retrieveDatabase(
   options?: QueryOptions,
 ) {
   const apiKey = getApiKey(options);
+  const request = getNotionFetch(options);
 
-  const response = await fetch(`https://api.notion.com/v1/databases/${id}`, {
+  const response = await request(`https://api.notion.com/v1/databases/${id}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
