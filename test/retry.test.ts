@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { NotionClient, retrievePage } from '../src';
+import { NotionClient, NotionDataSource, retrievePage } from '../src';
 
 const id = '8b00d89e35574a3780afa2e929d7a80c';
 const options = { notionToken: 'test-token' };
@@ -277,6 +277,87 @@ test('an empty retry object uses defaults and zero retries disables replay', asy
     status: 429,
   });
   expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+test('an iterator retries metadata and resumes a rate-limited query at the same cursor', async () => {
+  const defaultFetch = vi.fn();
+  const nextPage = { object: 'page', id: '00000000000000000000000000000002' };
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(errorResponse(503, 'service_unavailable', '0'))
+    .mockResolvedValueOnce(
+      Response.json({ properties: { Name: { id: 'title', type: 'title' } } }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ results: [page], has_more: true, next_cursor: 'next' }),
+    )
+    .mockResolvedValueOnce(errorResponse(429, 'rate_limited', '1'))
+    .mockResolvedValueOnce(
+      Response.json({
+        results: [nextPage],
+        has_more: false,
+        next_cursor: null,
+      }),
+    );
+
+  const source = new NotionDataSource(id, { ...options, fetch: defaultFetch });
+  const result = Array.fromAsync(
+    source.iterator({ fetch, retry: { retries: 1 } }),
+  );
+  await vi.advanceTimersByTimeAsync(999);
+
+  const [metadata, metadataRetry, firstQuery, nextQuery] = fetch.mock.calls;
+  expect(
+    fetch.mock.calls.map(([, init]) => ({
+      method: init?.method,
+      cursor: init?.body
+        ? JSON.parse(String(init.body)).start_cursor
+        : undefined,
+    })),
+  ).toEqual([
+    { method: 'GET', cursor: undefined },
+    { method: 'GET', cursor: undefined },
+    { method: 'POST', cursor: undefined },
+    { method: 'POST', cursor: 'next' },
+  ]);
+  expect(metadataRetry).toEqual(metadata);
+  expect(JSON.parse(String(firstQuery?.[1]?.body))).toMatchObject({
+    sorts: [{ property: 'title', direction: 'ascending' }],
+  });
+  expect(defaultFetch).not.toHaveBeenCalled();
+
+  await vi.advanceTimersByTimeAsync(1);
+  await expect(result).resolves.toEqual([page, nextPage]);
+  expect(fetch.mock.calls.slice(4)).toEqual([nextQuery]);
+});
+
+test('an iterator inherits retries and can disable them for one iteration', async () => {
+  vi.useRealTimers();
+
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(errorResponse(429, 'rate_limited', '0'))
+    .mockResolvedValueOnce(errorResponse(429, 'rate_limited', '0'))
+    .mockResolvedValueOnce(
+      Response.json({ results: [page], has_more: false, next_cursor: null }),
+    );
+  const source = new NotionDataSource(id, {
+    ...options,
+    fetch,
+    retry: { retries: 1 },
+    sort: { property: 'title', direction: 'ascending' },
+  });
+
+  await expect(source.iterator({ retry: false }).next()).rejects.toMatchObject({
+    status: 429,
+  });
+  expect(fetch).toHaveBeenCalledTimes(1);
+
+  await expect(source.iterator().next()).resolves.toEqual({
+    done: false,
+    value: page,
+  });
+  expect(fetch).toHaveBeenCalledTimes(3);
 });
 
 function errorResponse(status: number, code: string, retryAfter?: string) {
