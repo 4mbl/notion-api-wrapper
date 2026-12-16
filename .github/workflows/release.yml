@@ -34,8 +34,8 @@ jobs:
         id: changesets-beta
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          publish: pnpm run publish:beta
-          title: 'chore: version packages'
+          publish-script: pnpm run publish:beta
+          pr-title: 'chore: version packages'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -44,7 +44,7 @@ jobs:
         id: changesets-stable
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          publish: pnpm run publish:stable
-          title: "chore: version packages ${{ format('({0})', github.ref_name) }}"
+          publish-script: pnpm run publish:stable
+          pr-title: "chore: version packages ${{ format('({0})', github.ref_name) }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
