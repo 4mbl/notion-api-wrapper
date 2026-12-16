@@ -1,5 +1,16 @@
 # notion-api-wrapper
 
+## 6.1.0-beta.2
+
+### Minor Changes
+
+- 29118c6: Add opt-in, configurable retries to `NotionClient`.
+- 29118c6: Allow custom `fetch` implementations per `NotionClient` instance or per API call.
+
+### Patch Changes
+
+- 7dfc54a: Return `null` for unsupported formula and rollup values when simplifying Notion page properties.
+
 ## 6.1.0-beta.1
 
 ### Minor Changes
