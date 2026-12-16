@@ -4,7 +4,7 @@ import {
   NotionError,
   type NotionErrorResponse,
 } from '../../internal/errors.js';
-import type * as Notion from '../../notion-types.js';
+import type * as Notion from '../../notion-types/index.js';
 import { validateApiVersion } from '../../validation.js';
 
 export async function createPage(

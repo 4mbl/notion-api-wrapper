@@ -4,7 +4,7 @@ import type {
   SimpleProperty,
   VerboseProperty,
 } from './naw-types.js';
-import type * as Notion from './notion-types.js';
+import type * as Notion from './notion-types/index.js';
 
 export function processQueryData(
   data: Notion.QueryDataSourceResponse,

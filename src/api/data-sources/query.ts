@@ -5,7 +5,7 @@ import {
   type NotionErrorResponse,
 } from '../../internal/errors.js';
 import type { QueryOptions } from '../../naw-types.js';
-import type * as Notion from '../../notion-types.js';
+import type * as Notion from '../../notion-types/index.js';
 import { processQueryData } from '../../util.js';
 import { validateApiVersion, validateObjectId } from '../../validation.js';
 
