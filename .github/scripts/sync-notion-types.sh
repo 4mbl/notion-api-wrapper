@@ -11,6 +11,7 @@ curl --fail --silent --show-error --location "$upstream_url" |
     notion-sdk-js-main/src/api-endpoints.ts notion-sdk-js-main/src/api-endpoints
 
 branches="$(git for-each-ref --format='%(refname:short)' refs/remotes/origin | sed -nE 's|^origin/(v[0-9]+)$|\1|p') main"
+sync_commit_message="chore(types): sync notion api types"
 
 for branch in $branches; do
   echo "Processing $branch"
@@ -53,7 +54,7 @@ EOF
 
   if [[ -n $(git status --porcelain) ]]; then
     git add -A -- src
-    git commit -m "sync notion types"
+    git commit -m "$sync_commit_message"
 
     mkdir -p .changeset
     changeset_file=".changeset/sync-notion-types.md"
@@ -66,23 +67,26 @@ EOF
 Sync Notion types
 EOF
       git add "$changeset_file"
-      git commit -m "docs(changeset): Sync Notion types"
+      git commit -m "docs(changeset): sync notion types"
     fi
 
     if git merge-base --is-ancestor "$base_ref" "$previous_ref" 2>/dev/null &&
-      git diff --quiet "$previous_ref" HEAD; then
+      git diff --quiet "$previous_ref" HEAD &&
+      [[ $(git log --format=%s "$base_ref..$previous_ref") == "$(git log --format=%s "$base_ref..HEAD")" ]]; then
       echo "No changes in $branch"
       continue
     fi
 
     git push --force-with-lease origin "$new_branch"
 
+    pr_title="$sync_commit_message ($branch)"
     existing_pr=$(gh pr list --head "$new_branch" --json number --jq '.[0].number')
     if [[ -n "$existing_pr" ]]; then
-      echo "Skipping PR creation. Updated existing PR #$existing_pr"
+      gh pr edit "$existing_pr" --title "$pr_title"
+      echo "Updated existing PR #$existing_pr"
     else
       gh pr create \
-        --title "[$branch] Sync Notion Types" \
+        --title "$pr_title" \
         --body "Merge this PR to sync the types. A new PR will be created automatically when types are updated." \
         --base "$branch" \
         --head "$new_branch"
