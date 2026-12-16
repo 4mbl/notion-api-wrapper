@@ -10,11 +10,17 @@ export type ResolvedRetryOptions = ReturnType<typeof resolveRetryOptions>;
 
 export function withNotionRetries(
   request: typeof fetch,
-  readOnly: boolean,
+  readOnly: boolean | undefined,
   options: ResolvedRetryOptions,
 ): typeof fetch {
   return (input, init) =>
-    fetchWithRetry(request, input, init, readOnly, options);
+    fetchWithRetry(
+      request,
+      input,
+      init,
+      readOnly ?? init?.method === 'GET',
+      options,
+    );
 }
 
 export function resolveRetryOptions(options: RetryOptions) {

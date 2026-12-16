@@ -341,6 +341,24 @@ Pass a `retry` object to enable retries and override any defaults. An empty obje
 
 For retryable responses, a valid `Retry-After` in seconds or as an HTTP date takes precedence over `delay` and `jitter`. If you provide a [custom fetch](#custom-fetch), every retry attempt uses it.
 
+### Iterators and page builders
+
+Create a data-source iterator or page builder through the client to use its authentication, fetch, and [retry options](#automatic-retries).
+
+```ts
+import { NotionClient } from 'notion-api-wrapper';
+
+const notion = new NotionClient({ retry: true });
+
+for await (const pages of notion.dataSources.iterator(DATA_SOURCE_ID, { yieldSize: 10 })) {
+  console.log(pages.length);
+  break;
+}
+
+const builder = notion.pages.builder(DATA_SOURCE_ID);
+await builder.fetch(PAGE_ID);
+```
+
 ## Advanced Usage
 
 ### Pagination
@@ -398,17 +416,6 @@ const ds = new NotionDataSource(DATA_SOURCE_ID);
 
 for await (const chunk of ds.iterator({ batchSize: 10, yieldSize: 2 })) {
   chunk.map((page) => console.log(page.id));
-}
-```
-
-Enable [automatic retries](#automatic-retries) for one iterator with `iterator({ retry: true })`, or pass `retry: true` to `NotionDataSource` to apply the policy to its metadata reads and iterators. Either option accepts the same retry configuration as `NotionClient`. Pass `retry: false` to an iterator to override an enabled default. Retries replay the failed request at the same pagination cursor.
-
-```ts
-import { NotionDataSource } from 'notion-api-wrapper';
-
-const ds = new NotionDataSource(DATA_SOURCE_ID);
-for await (const page of ds.iterator({ retry: true })) {
-  console.log(page.id);
 }
 ```
 

@@ -1,15 +1,6 @@
 import { queryDataSource } from './api/data-sources/query.js';
 import { retrieveDataSource } from './api/data-sources/retrieve.js';
-import {
-  getNotionFetch,
-  resolveRetryOptions,
-  withNotionRetries,
-} from './internal/fetch-with-retry.js';
-import type {
-  QueryOptions,
-  RequestOptions,
-  RetryOptions,
-} from './naw-types.js';
+import type { QueryOptions, RequestOptions } from './naw-types.js';
 import type * as Notion from './notion-types/index.js';
 import { validateObjectId } from './validation.js';
 
@@ -18,15 +9,13 @@ const DEFAULT_YIELD_SIZE = 1;
 export type DataSourceOptions = QueryOptions & {
   /** How many items to yield at a time. Defaults to `1`. */
   yieldSize?: number;
-  /** Enables retries for data-source reads. Iterator options override the default. */
-  retry?: boolean | RetryOptions;
 };
 
 export class NotionDataSource<
   T extends Notion.PageObjectResponse = Notion.PageObjectResponse,
 > {
   #dataSourceId: string;
-  #queryOptions: Omit<DataSourceOptions, 'yieldSize'>;
+  #queryOptions: QueryOptions;
   #primaryProperty: string | undefined;
   #properties: Notion.GetDataSourceResponse['properties'] | undefined;
   #yieldSize: number | undefined;
@@ -56,11 +45,7 @@ export class NotionDataSource<
   ): NotionDataSourceIterator<T, Y>;
   iterator(options?: DataSourceOptions): NotionDataSourceIterator<T, number> {
     const { yieldSize, ...iteratorOptions } = options ?? {};
-    const queryOptions = getDataSourceQueryOptions({
-      ...this.#queryOptions,
-      ...iteratorOptions,
-      retry: iteratorOptions.retry ?? this.#queryOptions.retry,
-    });
+    const queryOptions = { ...this.#queryOptions, ...iteratorOptions };
 
     return new NotionDataSourceIterator(
       this,
@@ -70,11 +55,7 @@ export class NotionDataSource<
   }
 
   async getProperties(
-    {
-      notionToken,
-      notionVersion,
-      fetch,
-    }: RequestOptions = getDataSourceQueryOptions(this.#queryOptions),
+    { notionToken, notionVersion, fetch }: RequestOptions = this.#queryOptions,
   ) {
     const data = await retrieveDataSource(this.#dataSourceId, {
       notionToken,
@@ -188,21 +169,4 @@ class NotionDataSourceIterator<
     if (!response.hasMore) this.#moreToFetch = false;
     return response.results as T[];
   }
-}
-
-function getDataSourceQueryOptions({
-  retry,
-  ...options
-}: Omit<DataSourceOptions, 'yieldSize'>): QueryOptions {
-  if (!retry) return options;
-
-  const fetch = getNotionFetch(options);
-  return {
-    ...options,
-    fetch: withNotionRetries(
-      fetch,
-      true,
-      resolveRetryOptions(retry === true ? {} : retry),
-    ),
-  };
 }
