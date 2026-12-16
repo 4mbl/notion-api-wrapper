@@ -1,5 +1,5 @@
 import type { BuiltFilter } from './filter-builder.js';
-import type * as Notion from './notion-types.js';
+import type * as Notion from './notion-types/index.js';
 
 export type PropOptions = {
   remove?: {

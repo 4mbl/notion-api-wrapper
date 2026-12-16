@@ -1,7 +1,7 @@
 import { queryDataSource } from './api/data-sources/query.js';
 import { retrieveDataSource } from './api/data-sources/retrieve.js';
 import type { QueryOptions } from './naw-types.js';
-import type * as Notion from './notion-types.js';
+import type * as Notion from './notion-types/index.js';
 import { validateObjectId } from './validation.js';
 
 const DEFAULT_YIELD_SIZE = 1;
