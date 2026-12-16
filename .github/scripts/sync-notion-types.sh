@@ -14,17 +14,10 @@ branches="$(git for-each-ref --format='%(refname:short)' refs/remotes/origin | s
 
 for branch in $branches; do
   echo "Processing $branch"
-  git checkout -B "$branch" "origin/$branch" --force
-
+  base_ref="origin/$branch"
   new_branch="sync-notion-types-${branch}"
-
-  if git show-ref --verify --quiet "refs/remotes/origin/$new_branch"; then
-    git checkout -B "$new_branch" "origin/$new_branch" --force
-  else
-    git checkout -b "$new_branch"
-  fi
-
-  git reset --hard
+  previous_ref="refs/remotes/origin/$new_branch"
+  git checkout -B "$new_branch" "$base_ref" --force
   git clean -fd
 
   mkdir -p src/notion-types
@@ -58,14 +51,8 @@ EOF
       xargs -0 -r sed -i -E 's|(/notion-types)\.js(["\x27])|\1/index.js\2|g'
   fi
 
-  if grep -Fxq 'src/notion-types.ts' .prettierignore; then
-    sed -i 's|^src/notion-types\.ts$|src/notion-types/|' .prettierignore
-  elif ! grep -Fxq 'src/notion-types/' .prettierignore; then
-    printf '\nsrc/notion-types/\n' >> .prettierignore
-  fi
-
   if [[ -n $(git status --porcelain) ]]; then
-    git add -A -- .prettierignore src
+    git add -A -- src
     git commit -m "sync notion types"
 
     mkdir -p .changeset
@@ -80,6 +67,12 @@ Sync Notion types
 EOF
       git add "$changeset_file"
       git commit -m "docs(changeset): Sync Notion types"
+    fi
+
+    if git merge-base --is-ancestor "$base_ref" "$previous_ref" 2>/dev/null &&
+      git diff --quiet "$previous_ref" HEAD; then
+      echo "No changes in $branch"
+      continue
     fi
 
     git push --force-with-lease origin "$new_branch"
