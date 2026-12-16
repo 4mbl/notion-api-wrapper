@@ -1,5 +1,11 @@
 # notion-api-wrapper
 
+## 6.1.0-beta.3
+
+### Minor Changes
+
+- 2d9935a: Add a data source iterator and page builder to `NotionClient`.
+
 ## 6.1.0-beta.2
 
 ### Minor Changes
