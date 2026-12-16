@@ -3,7 +3,14 @@ set -euo pipefail
 
 git fetch --all --prune
 
-branches="$(git branch -r | grep -E 'origin/v[0-9]+$' | sed 's|origin/||' | xargs) main"
+upstream_dir=$(mktemp -d)
+trap 'rm -rf -- "$upstream_dir"' EXIT
+upstream_url=https://codeload.github.com/makenotion/notion-sdk-js/tar.gz/refs/heads/main
+curl --fail --silent --show-error --location "$upstream_url" |
+  tar -xz -C "$upstream_dir" --strip-components=2 \
+    notion-sdk-js-main/src/api-endpoints.ts notion-sdk-js-main/src/api-endpoints
+
+branches="$(git for-each-ref --format='%(refname:short)' refs/remotes/origin | sed -nE 's|^origin/(v[0-9]+)$|\1|p') main"
 
 for branch in $branches; do
   echo "Processing $branch"
@@ -20,20 +27,45 @@ for branch in $branches; do
   git reset --hard
   git clean -fd
 
-  mkdir -p src
-  out_file="src/notion-types.ts"
-  cat <<'EOF' > "$out_file"
+  mkdir -p src/notion-types
+  for file in src/notion-types/*.ts; do
+    [[ -e "$file" ]] || continue
+    if [[ "${file##*/}" != index.ts && ! -f "$upstream_dir/api-endpoints/${file##*/}" ]]; then
+      rm -- "$file"
+    fi
+  done
+
+  for file in "$upstream_dir/api-endpoints.ts" "$upstream_dir"/api-endpoints/*.ts; do
+    out_file="src/notion-types/${file##*/}"
+    if [[ "$file" == "$upstream_dir/api-endpoints.ts" ]]; then
+      out_file=src/notion-types/index.ts
+    fi
+    {
+      cat <<'EOF'
 // NOTE: This file is vendored from @notionhq/client.
 // Licensed under MIT (https://github.com/makenotion/notion-sdk-js/blob/main/LICENSE).
 
 
 EOF
+      sed -E 's|( from "\./)api-endpoints/|\1|; s|( from "\./[a-z0-9/-]+)"$|\1.js"|' "$file"
+    } > "$out_file"
+    echo "synced $out_file"
+  done
 
-  curl --silent https://raw.githubusercontent.com/makenotion/notion-sdk-js/refs/heads/main/src/api-endpoints.ts >> "$out_file"
-  echo "synced $out_file"
+  if [[ -f src/notion-types.ts ]]; then
+    rm -- src/notion-types.ts
+    { git grep -lzF '/notion-types.js' -- src || [[ $? == 1 ]]; } |
+      xargs -0 -r sed -i -E 's|(/notion-types)\.js(["\x27])|\1/index.js\2|g'
+  fi
+
+  if grep -Fxq 'src/notion-types.ts' .prettierignore; then
+    sed -i 's|^src/notion-types\.ts$|src/notion-types/|' .prettierignore
+  elif ! grep -Fxq 'src/notion-types/' .prettierignore; then
+    printf '\nsrc/notion-types/\n' >> .prettierignore
+  fi
 
   if [[ -n $(git status --porcelain) ]]; then
-    git add src/notion-types.ts
+    git add -A -- .prettierignore src
     git commit -m "sync notion types"
 
     mkdir -p .changeset
