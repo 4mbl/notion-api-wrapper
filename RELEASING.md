@@ -26,3 +26,17 @@ When the beta is ready to go stable:
    3. Set the package version on `package.json` to the recently published version
    4. Run `pnpm changeset pre enter beta`
    5. Update `.github/dependabot.yml` with new update group targeting `vX`
+
+## Syncing Notion API types
+
+The **Sync Notion Types** workflow periodically checks for upstream type changes
+and opens or updates a PR against `main` when the vendored types change. For a
+stable release, backport the type sync and its changeset from `main` to the current
+release branch alongside the other changes shipping in that release.
+
+If `main` is developing the next major and the current release branch needs an
+independent type update, manually trigger the **Sync Notion Types** workflow.
+Run the workflow from `main` and set `target_branch` to the supported release
+branch, for example `v6`. The workflow generates the update against that branch
+and targets it with the PR. Review the generated diff and check compatibility
+with the stable branch before merging.
