@@ -4,23 +4,23 @@ import {
   NotionError,
   type NotionErrorResponse,
 } from '../../internal/errors.js';
-import type * as Notion from '../../notion-types.js';
+import { getNotionFetch } from '../../internal/fetch-with-retry.js';
+import type { RequestOptions } from '../../naw-types.js';
+import type * as Notion from '../../notion-types/index.js';
 import { validateApiVersion, validateObjectId } from '../../validation.js';
 
 export async function trashPage(
   /** Notion page id. */
   id: string,
-  options?: {
-    notionToken?: string;
-    notionVersion?: string;
-  },
+  options?: RequestOptions,
 ) {
   validateObjectId(id);
   validateApiVersion(options?.notionVersion);
 
   const apiKey = getApiKey(options);
+  const request = getNotionFetch(options);
 
-  const response = await fetch(`https://api.notion.com/v1/pages/${id}`, {
+  const response = await request(`https://api.notion.com/v1/pages/${id}`, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',

@@ -1,5 +1,5 @@
 import type { BuiltFilter } from './filter-builder.js';
-import type * as Notion from './notion-types.js';
+import type * as Notion from './notion-types/index.js';
 
 export type PropOptions = {
   remove?: {
@@ -13,7 +13,6 @@ export type PropOptions = {
     id?: boolean;
     icon?: boolean;
     cover?: boolean;
-    archived?: boolean;
     parent?: boolean;
     inTrash?: boolean;
     customProps?: string[];
@@ -31,17 +30,34 @@ export type SortOption = {
   direction: 'ascending' | 'descending';
 };
 
-export type QueryOptions = {
+export type RetryOptions = {
+  /** Number of retries after the initial attempt. Defaults to 2. */
+  retries?: number;
+  /** Fallback delay in milliseconds. The first retry has index 0. */
+  delay?: (retryIndex: number) => number;
+  /** Adds up to 25% jitter by default. Set to false to use the fallback delay as-is. */
+  jitter?: false | ((delayMs: number, retryIndex: number) => number);
+  /** Maximum wait for Retry-After in milliseconds. Defaults to 60_000. Use Infinity for no cap. */
+  retryAfterCapMs?: number;
+};
+
+export type FetchOptions = {
+  /** Custom fetch implementation. */
+  fetch?: typeof fetch;
+};
+
+export type RequestOptions = FetchOptions & {
+  notionToken?: string;
+  notionVersion?: string;
+};
+
+export type QueryOptions = RequestOptions & {
   filter?: BuiltFilter;
   propOptions?: PropOptions;
   sort?: SortOption | SortOption[];
   /** How many items to fetch at a time. Defaults to 100. */
   batchSize?: number;
   includeTrashed?: boolean;
-  includeArchived?: boolean;
-
-  notionToken?: string;
-  notionVersion?: string;
 };
 
 export type VerboseProperty = Notion.PageObjectResponse['properties'][number];
@@ -56,7 +72,6 @@ export type SimpleDatabasePage = {
   cover?: string;
   icon?: string;
   parent?: { type: 'database_source_id'; database_source_id: string };
-  archived?: boolean;
   url?: string;
   publicUrl?: string;
   in_trash?: boolean;

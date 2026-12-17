@@ -6,8 +6,12 @@ import { retrievePage } from './api/pages/retrieve.js';
 import { trashPage } from './api/pages/trash.js';
 import { updatePage } from './api/pages/update.js';
 import { getApiKey } from './auth.js';
-import type { EmojiRequest, TimeZoneRequest } from './naw-types.js';
-import type * as Notion from './notion-types.js';
+import type {
+  EmojiRequest,
+  RequestOptions,
+  TimeZoneRequest,
+} from './naw-types.js';
+import type * as Notion from './notion-types/index.js';
 import {
   isArrayOfStrings,
   isBoolean,
@@ -71,33 +75,29 @@ type PropertyValueType<T extends PropertyType> = T extends 'title'
                           : never;
 
 export class PageBuilder {
-  #data: Omit<Notion.CreatePageParameters, 'properties'> & {
+  // TODO: omitting 'template' here might not be ideal
+  #data: Omit<Notion.CreatePageParameters, 'properties' | 'template'> & {
     properties: NonNullable<Notion.CreatePageParameters['properties']>;
     in_trash?: boolean;
-    archived?: boolean;
   };
-  #notionToken: string;
-  #notionVersion: string;
+  #requestOptions: RequestOptions & { notionToken: string };
 
   get data() {
     return this.#data;
   }
 
   get notionToken() {
-    return this.#notionToken;
+    return this.#requestOptions.notionToken;
   }
 
-  constructor(
-    parentDataSourceId: string,
-    options?: { notionToken?: string; notionVersion?: string },
-  ) {
+  constructor(parentDataSourceId: string, options?: RequestOptions) {
     validateObjectId(parentDataSourceId);
 
-    const apiKey = getApiKey(options);
-
-    this.#notionToken = apiKey;
-
-    this.#notionVersion = options?.notionVersion ?? NOTION_VERSION;
+    this.#requestOptions = {
+      notionToken: getApiKey(options),
+      notionVersion: options?.notionVersion ?? NOTION_VERSION,
+      fetch: options?.fetch,
+    };
 
     this.#data = {
       parent: {
@@ -110,7 +110,7 @@ export class PageBuilder {
   /** Creates a PageBuilder pre-populated from an existing page response. */
   static from(
     page: Notion.PageObjectResponse | Notion.PartialPageObjectResponse,
-    options?: { notionToken?: string; notionVersion?: string },
+    options?: RequestOptions,
   ) {
     if (
       !('parent' in page) ||
@@ -373,10 +373,7 @@ export class PageBuilder {
 
   /** Creates a new page in the parent data source with the data provided via the builder methods. */
   async create() {
-    const data = await createPage(this.#data, {
-      notionToken: this.#notionToken,
-      notionVersion: this.#notionVersion,
-    });
+    const data = await createPage(this.#data, this.#requestOptions);
 
     this.#updateMetadata(data as Notion.PageObjectResponse);
 
@@ -391,10 +388,7 @@ export class PageBuilder {
     /** Notion page id. */
     id: string,
   ) {
-    const data = await retrievePage(id, {
-      notionToken: this.#notionToken,
-      notionVersion: this.#notionVersion,
-    });
+    const data = await retrievePage(id, this.#requestOptions);
 
     this.#updateMetadata(data as Notion.PageObjectResponse);
 
@@ -406,10 +400,7 @@ export class PageBuilder {
     /** Notion page id. */
     id: string,
   ) {
-    const data = await updatePage(id, this.#data, {
-      notionToken: this.#notionToken,
-      notionVersion: this.#notionVersion,
-    });
+    const data = await updatePage(id, this.#data, this.#requestOptions);
 
     if (!this.#isPartialPageObjectResponse(data)) {
       this.#updateMetadata(data);
@@ -423,10 +414,7 @@ export class PageBuilder {
     /** Notion oage id. */
     id: string,
   ) {
-    const data = await trashPage(id, {
-      notionToken: this.#notionToken,
-      notionVersion: this.#notionVersion,
-    });
+    const data = await trashPage(id, this.#requestOptions);
 
     this.#updateMetadata(data as Notion.PageObjectResponse);
 
@@ -462,7 +450,6 @@ export class PageBuilder {
       this.#data.cover = metadata.cover;
     }
     this.#data.in_trash = metadata.in_trash;
-    this.#data.archived = metadata.archived;
   }
 
   #transformPropertiesResponseToRequest(

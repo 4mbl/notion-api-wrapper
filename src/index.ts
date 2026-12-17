@@ -1,5 +1,6 @@
 // pages
 export * from './api/pages/create.js';
+export * from './api/pages/move.js';
 export * from './api/pages/retrieve.js';
 export * from './api/pages/update.js';
 export * from './api/pages/trash.js';
@@ -20,5 +21,5 @@ export * from './util.js';
 
 // types
 export * from './naw-types.js';
-import * as NotionTypes from './notion-types.js';
+import * as NotionTypes from './notion-types/index.js';
 export type { NotionTypes };

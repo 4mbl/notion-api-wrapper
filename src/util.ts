@@ -4,7 +4,7 @@ import type {
   SimpleProperty,
   VerboseProperty,
 } from './naw-types.js';
-import type * as Notion from './notion-types.js';
+import type * as Notion from './notion-types/index.js';
 
 export function processQueryData(
   data: Notion.QueryDataSourceResponse,
@@ -35,7 +35,6 @@ export function removeProps(
   if (options?.remove?.id) removeMetadata.push('id');
   if (options?.remove?.icon) removeMetadata.push('icon');
   if (options?.remove?.cover) removeMetadata.push('cover');
-  if (options?.remove?.archived) removeMetadata.push('archived');
   if (options?.remove?.parent) removeMetadata.push('parent');
   if (options?.remove?.inTrash) removeMetadata.push('in_trash');
 
@@ -89,11 +88,11 @@ export function removeProps(
 export function simplifyProps(data: any, options?: PropOptions) {
   if (!data) return [];
   if (!options?.simplifyProps && !options?.simpleIcon) return data;
+
   for (const page of data.results) {
     if (options?.simpleIcon && page.icon) {
       const iconUrl = getIconUrl(page.icon).url;
-      if (!iconUrl) return { ...page, icon: null };
-      page.icon = iconUrl;
+      page.icon = iconUrl ?? null;
     }
 
     if (options.simplifyProps && page.properties) {
@@ -153,7 +152,7 @@ function simplifyProp(
       if (prop.formula.type === 'number') return prop.formula.number;
       if (prop.formula.type === 'boolean') return prop.formula.boolean;
       if (prop.formula.type === 'date') return prop.formula.date?.start ?? null;
-      return prop.formula;
+      return null;
     case 'relation':
       return prop.relation?.map((relation: { id: string }) => relation.id);
     case 'rollup':
@@ -169,7 +168,7 @@ function simplifyProp(
       } else if (prop.rollup.type === 'number') {
         return prop.rollup.number;
       }
-      return prop.rollup;
+      return null;
     case 'created_time':
       return prop.created_time;
     case 'created_by':

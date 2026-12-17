@@ -4,8 +4,8 @@
 
 - [Installation](#installation)
 - [Getting Started](#getting-started)
-- [Auth](#auth)
-- [CLI](#cli)
+  - [Auth](#auth)
+  - [CLI](#cli)
 - [Basics](#basics)
   - [Page Operations](#page-operations)
   - [Querying Data Sources](#querying-data-sources)
@@ -15,6 +15,8 @@
   - [Data Source Search](#data-source-search)
   - [Data Source Metadata](#data-source-metadata)
 - [Client](#client)
+  - [Automatic retries](#automatic-retries)
+  - [Custom fetch](#custom-fetch)
 - [Advanced Usage](#advanced-usage)
   - [Pagination](#pagination)
   - [Data Source Iterator](#data-source-iterator)
@@ -31,12 +33,19 @@ _Or your favorite package manager, in which case you probably know the command._
 ## Getting Started
 
 > [!NOTE]
+> Notion API version 2026-03-11 removed the `archived` field in favor of `in_trash`. This package only supports API versions past this update.
+>
+> See the [Notion docs](https://developers.notion.com/guides/get-started/upgrade-guide-2026-03-11) for more information.
+
+---
+
+> [!NOTE]
 > Notion API version 2025-09-03 changed how databases work.
 > Data Sources are now the primary way to access structured data in Notion. This package supports this new API version.
 >
-> See [the docs](https://developers.notion.com/docs/upgrade-guide-2025-09-03) for more information.
+> See the [Notion docs](https://developers.notion.com/docs/upgrade-guide-2025-09-03) for more information.
 
-## Auth
+### Auth
 
 Requests to the Notion API require an API token to authenticate.
 
@@ -46,7 +55,7 @@ Requests to the Notion API require an API token to authenticate.
 
 3. Make the Notion API token available as an environment variable under the name `NOTION_TOKEN`. You may also pass it as a parameter to the functions using the `notionToken` option.
 
-## CLI
+### CLI
 
 To make obtaining block, page, database, and data source IDs easier, this package provides a CLI tool. Using the CLI is optional, you can also get the IDs from the URLs directly or data source IDs from the Notion app from database settings: `Manage data sources`.
 
@@ -75,6 +84,7 @@ This package provides helpers to retrieve, create, update, and trash pages.
 ```ts
 import {
   createPage,
+  movePage,
   retrievePage,
   updatePage,
   trashPage,
@@ -96,6 +106,10 @@ const newPage = await createPage({
 const existingPage = await retrievePage(newPage.id);
 
 const updatedPage = await updatePage(newPage.id, { icon: { emoji: '🎁' } });
+
+const movedPage = await movePage(newPage.id, {
+  parent: { page_id: PAGE_ID, type: 'page_id' },
+});
 
 const trashedPage = await trashPage(newPage.id);
 ```
@@ -197,7 +211,6 @@ const data = await queryDataSource(DATA_SOURCE_ID, {
       id: true,
       icon: true,
       cover: true,
-      archived: true,
       parent: true,
       inTrash: true,
       customProps: ['Description', 'Priority'],
@@ -299,6 +312,51 @@ const updated = await notion.pages.update(created.id, {
 });
 
 const trashed = await notion.pages.trash(created.id);
+```
+
+### Automatic retries
+
+Pass `retry: true` to enable automatic retries on a client.
+
+```ts
+import { NotionClient } from 'notion-api-wrapper';
+
+const notion = new NotionClient({ retry: true });
+await notion.pages.retrieve(PAGE_ID);
+```
+
+With retries enabled, the client retries these responses:
+
+- **All operations:** HTTP 429 (rate limit) and HTTP 529 (service overload).
+- **Read operations only:** HTTP 500, 502, 503, and 504. Data-source queries and searches count as reads because their `POST` request bodies carry filters and other query options and the operations only retrieve data.
+
+Pass a `retry` object to enable retries and override any defaults. An empty object behaves like `retry: true`. All delays are in milliseconds.
+
+| Option | Default and behavior |
+| --- | --- |
+| `retries` | `2` retries after the initial attempt. Set to `0` to disable retries. |
+| `delay(retryIndex)` | `1_000 * 2 ** retryIndex`. `retryIndex` is zero-indexed. |
+| `jitter(delayMs, retryIndex)` | Adds a random 0–25% of the fallback delay and returns the resulting delay. Set `jitter: false` to disable jitter. |
+| `retryAfterCapMs` | `60_000` (60 seconds). Set to `Infinity` to wait the full server-requested time. |
+
+For retryable responses, a valid `Retry-After` in seconds or as an HTTP date takes precedence over `delay` and `jitter`. If you provide a [custom fetch](#custom-fetch), every retry attempt uses it.
+
+### Iterators and page builders
+
+Create a data-source iterator or page builder through the client to use its authentication, fetch, and [retry options](#automatic-retries).
+
+```ts
+import { NotionClient } from 'notion-api-wrapper';
+
+const notion = new NotionClient({ retry: true });
+
+for await (const pages of notion.dataSources.iterator(DATA_SOURCE_ID, { yieldSize: 10 })) {
+  console.log(pages.length);
+  break;
+}
+
+const builder = notion.pages.builder(DATA_SOURCE_ID);
+await builder.fetch(PAGE_ID);
 ```
 
 ## Advanced Usage
@@ -440,4 +498,25 @@ import { PageBuilder } from 'notion-api-wrapper';
 const builder = PageBuilder.from(existingPage);
 builder.title('Updated Title');
 await builder.update(existingPage.id);
+```
+
+### Custom fetch
+
+Pass `fetch` to the `NotionClient` constructor to use it for all requests from that client. A per-call `fetch` takes precedence over the client default. You can also pass `fetch` when calling a function such as `retrievePage` directly. Either way, the function receives the request URL and options, and returns a `Response` like the global `fetch`.
+
+```ts
+import { NotionClient, retrievePage } from 'notion-api-wrapper';
+
+const loggingFetch: typeof fetch = (input, init) => {
+  console.log(init?.method, input);
+  return fetch(input, init);
+};
+
+const loggedClient = new NotionClient({ fetch: loggingFetch });
+
+await loggedClient.pages.retrieve(PAGE_ID);
+
+const notion = new NotionClient();
+await notion.pages.retrieve(PAGE_ID, { fetch: loggingFetch });
+await retrievePage(PAGE_ID, { fetch: loggingFetch });
 ```

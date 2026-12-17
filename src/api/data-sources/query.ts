@@ -2,10 +2,11 @@ import { getApiKey } from '../../auth.js';
 import { NOTION_VERSION } from '../../constants.js';
 import {
   NotionError,
-  type NotionErrorResponse
+  type NotionErrorResponse,
 } from '../../internal/errors.js';
+import { getNotionFetch } from '../../internal/fetch-with-retry.js';
 import type { QueryOptions } from '../../naw-types.js';
-import type * as Notion from '../../notion-types.js';
+import type * as Notion from '../../notion-types/index.js';
 import { processQueryData } from '../../util.js';
 import { validateApiVersion, validateObjectId } from '../../validation.js';
 
@@ -20,6 +21,7 @@ export async function queryDataSource(
   validateApiVersion(options?.notionVersion);
 
   const apiKey = getApiKey(options);
+  const request = getNotionFetch(options);
 
   const limit = options?.limit ?? Infinity;
 
@@ -31,11 +33,10 @@ export async function queryDataSource(
         options?.sort &&
         (Array.isArray(options?.sort) ? options?.sort : [options?.sort]),
       page_size: options?.batchSize ?? DEFAULT_BATCH_SIZE,
-      // in_trash: options?.includeTrashed,
-      // archived: options?.includeArchived,
+      in_trash: options?.includeTrashed,
     };
 
-    const response = await fetch(
+    const response = await request(
       `https://api.notion.com/v1/data_sources/${id}/query`,
       {
         method: 'POST',
@@ -64,6 +65,7 @@ export async function queryDataSource(
   };
 
   let nextCursor: string | undefined = options?.cursor ?? undefined;
+  // eslint-disable-next-line no-useless-assignment
   let hasMore = true;
   const allResults: Array<
     | Notion.PageObjectResponse
@@ -78,5 +80,5 @@ export async function queryDataSource(
     allResults.push(...response.data.results);
   } while (hasMore && allResults.length < limit);
 
-  return { results: allResults, hasMore: hasMore, cursor: nextCursor };
+  return { results: allResults, hasMore, cursor: nextCursor };
 }
