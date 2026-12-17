@@ -3,7 +3,12 @@ name: Sync Notion Types
 on:
   schedule:
     - cron: '0 12 * * 5' # weekly on friday at 12:00 UTC
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: 'PR base branch (main or a supported release branch, e.g. v6)'
+        type: string
+        default: main
 
 permissions:
   contents: write
@@ -24,6 +29,7 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Run sync script
-        run: .github/scripts/sync-notion-types.sh
+        run: .github/scripts/sync-notion-types.sh "$TARGET_BRANCH"
         env:
+          TARGET_BRANCH: ${{ inputs.target_branch || 'main' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
