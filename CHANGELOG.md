@@ -1,5 +1,22 @@
 # notion-api-wrapper
 
+## 6.1.0
+
+### Minor Changes
+
+- e25381a: Remove archived field in order to align with API version 2026-03-11. Use `in_trash` instead.
+- e25381a: Add opt-in, configurable retries to `NotionClient`.
+- e25381a: Allow custom `fetch` implementations per `NotionClient` instance or per API call.
+- e25381a: Add a data source iterator and page builder to `NotionClient`.
+- e25381a: Support page move API
+- e25381a: Honor includeTrashed option in data source queries
+- 82f0693: Sync Notion types
+
+### Patch Changes
+
+- e25381a: Return `null` for unsupported formula and rollup values when simplifying Notion page properties.
+- e25381a: Fix empty icon breaking data source query
+
 ## 6.0.0
 
 ### Major Changes
