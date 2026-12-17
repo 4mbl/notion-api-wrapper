@@ -34,3 +34,13 @@ updates:
       github-actions:
         patterns:
           - '*'
+
+  - package-ecosystem: 'github-actions'
+    target-branch: 'v6'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    groups:
+      github-actions:
+        patterns:
+          - '*'
