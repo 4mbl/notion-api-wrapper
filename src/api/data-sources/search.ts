@@ -41,18 +41,24 @@ export async function searchFromDataSource(
 
   const convertMatchType = (matchType: MatchType) => {
     switch (matchType) {
-      case 'equals':
+      case 'equals': {
         return 'equals';
-      case 'contains':
+      }
+      case 'contains': {
         return 'contains';
-      case 'startsWith':
+      }
+      case 'startsWith': {
         return 'starts_with';
-      case 'endsWith':
+      }
+      case 'endsWith': {
         return 'ends_with';
-      case 'notEquals':
+      }
+      case 'notEquals': {
         return 'does_not_equal';
-      case 'notContains':
+      }
+      case 'notContains': {
         return 'does_not_contain';
+      }
     }
   };
 
@@ -77,7 +83,7 @@ export async function searchFromDataSource(
   );
 
   if (!response.ok) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     const errorJson: NotionErrorResponse = (await response.json()) as any;
     throw new NotionError(errorJson);
   }
