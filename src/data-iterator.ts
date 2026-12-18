@@ -14,11 +14,11 @@ export type DataSourceOptions = QueryOptions & {
 export class NotionDataSource<
   T extends Notion.PageObjectResponse = Notion.PageObjectResponse,
 > {
-  #dataSourceId: string;
-  #queryOptions: QueryOptions;
+  readonly #dataSourceId: string;
+  readonly #queryOptions: QueryOptions;
   #primaryProperty: string | undefined;
   #properties: Notion.GetDataSourceResponse['properties'] | undefined;
-  #yieldSize: number | undefined;
+  readonly #yieldSize: number | undefined;
 
   get dataSourceId() {
     return this.#dataSourceId;
@@ -66,9 +66,15 @@ export class NotionDataSource<
   }
 
   async getPrimaryPropertyId(options?: RequestOptions) {
-    if (this.#primaryProperty) return this.#primaryProperty;
-    if (!this.#properties) await this.getProperties(options);
-    if (!this.#properties) return undefined;
+    if (this.#primaryProperty) {
+      return this.#primaryProperty;
+    }
+    if (!this.#properties) {
+      await this.getProperties(options);
+    }
+    if (!this.#properties) {
+      return undefined;
+    }
 
     const columnsArray = Object.keys(this.#properties).map((key) => ({
       ...this.#properties![key],
@@ -86,10 +92,10 @@ class NotionDataSourceIterator<
 > implements AsyncIterableIterator<Y extends 1 ? T : T[]> {
   #moreToFetch = true;
   #cursor: string | undefined | null;
-  #dataSource: NotionDataSource<T>;
-  #queryOptions: QueryOptions;
-  #yieldSize: Y;
-  #cachedResults: T[] = [];
+  readonly #dataSource: NotionDataSource<T>;
+  readonly #queryOptions: QueryOptions;
+  readonly #yieldSize: Y;
+  readonly #cachedResults: T[] = [];
 
   constructor(
     dataSource: NotionDataSource<T>,
@@ -109,7 +115,9 @@ class NotionDataSourceIterator<
   async next(): Promise<IteratorResult<Y extends 1 ? T : T[]>> {
     if (this.#cachedResults.length < this.#yieldSize) {
       const nextBatch = await this.#fetchNext();
-      if (nextBatch) this.#cachedResults.push(...nextBatch);
+      if (nextBatch) {
+        this.#cachedResults.push(...nextBatch);
+      }
     }
 
     if (this.#cachedResults.length === 0 && !this.#moreToFetch) {
@@ -166,7 +174,9 @@ class NotionDataSourceIterator<
       cursor: this.#cursor,
     });
     this.#cursor = response.cursor;
-    if (!response.hasMore) this.#moreToFetch = false;
+    if (!response.hasMore) {
+      this.#moreToFetch = false;
+    }
     return response.results as T[];
   }
 }

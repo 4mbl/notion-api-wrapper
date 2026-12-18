@@ -2,7 +2,7 @@ import { getApiKey } from '../../auth.js';
 import { NOTION_VERSION } from '../../constants.js';
 import {
   NotionError,
-  type NotionErrorResponse
+  type NotionErrorResponse,
 } from '../../internal/errors.js';
 import { getNotionFetch } from '../../internal/fetch-with-retry.js';
 import type { QueryOptions } from '../../naw-types.js';
@@ -17,17 +17,20 @@ export async function retrieveDataSource(
   const apiKey = getApiKey(options);
   const request = getNotionFetch(options);
 
-  const response = await request(`https://api.notion.com/v1/data_sources/${id}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-      'Notion-Version': options?.notionVersion ?? NOTION_VERSION,
+  const response = await request(
+    `https://api.notion.com/v1/data_sources/${id}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        'Notion-Version': options?.notionVersion ?? NOTION_VERSION,
+      },
     },
-  });
+  );
 
   if (!response.ok) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     const errorJson: NotionErrorResponse = (await response.json()) as any;
     throw new NotionError(errorJson);
   }

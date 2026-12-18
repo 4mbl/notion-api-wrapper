@@ -3,9 +3,13 @@ import { E, ParameterValidationError, W } from './internal/errors.js';
 import type { SimpleProperty } from './naw-types.js';
 
 export function isUrl(input: string) {
-  if (!input) return false;
+  if (!input) {
+    return false;
+  }
 
-  if (input.startsWith('http://') || input.startsWith('https://')) return true;
+  if (input.startsWith('http://') || input.startsWith('https://')) {
+    return true;
+  }
 
   try {
     new URL(input);
