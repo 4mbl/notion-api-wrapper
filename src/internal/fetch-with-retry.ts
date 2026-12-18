@@ -1,7 +1,7 @@
 import type { FetchOptions, RetryOptions } from '../naw-types.js';
 
 const DEFAULT_RETRIES = 2;
-const INITIAL_RETRY_DELAY_MS = 1_000;
+const INITIAL_RETRY_DELAY_MS = 1000;
 const RETRY_JITTER_RATIO = 0.25;
 const DEFAULT_RETRY_AFTER_CAP_MS = 60_000;
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
@@ -89,12 +89,16 @@ function canRetry(status: number, readOnly: boolean): boolean {
 
 function parseRetryAfter(header: string | null): number | undefined {
   const value = header?.trim();
-  if (!value) return undefined;
+  if (!value) {
+    return undefined;
+  }
   if (/^\d+$/.test(value)) {
-    const delay = Number(value) * 1_000;
+    const delay = Number(value) * 1000;
     return Number.isSafeInteger(delay) ? delay : undefined;
   }
-  if (!/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.test(value)) return undefined;
+  if (!/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.test(value)) {
+    return undefined;
+  }
 
   const date = Date.parse(value);
   return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());

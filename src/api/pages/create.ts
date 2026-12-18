@@ -29,7 +29,7 @@ export async function createPage(
   });
 
   if (!response.ok) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     const errorJson: NotionErrorResponse = (await response.json()) as any;
     throw new NotionError(errorJson);
   }
