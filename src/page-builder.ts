@@ -76,11 +76,14 @@ type PropertyValueType<T extends PropertyType> = T extends 'title'
 
 export class PageBuilder {
   // TODO: omitting 'template' here might not be ideal
-  #data: Omit<Notion.CreatePageParameters, 'properties' | 'template'> & {
+  readonly #data: Omit<
+    Notion.CreatePageParameters,
+    'properties' | 'template'
+  > & {
     properties: NonNullable<Notion.CreatePageParameters['properties']>;
     in_trash?: boolean;
   };
-  #requestOptions: RequestOptions & { notionToken: string };
+  readonly #requestOptions: RequestOptions & { notionToken: string };
 
   get data() {
     return this.#data;
@@ -126,7 +129,7 @@ export class PageBuilder {
     const builder = new PageBuilder(page.parent.data_source_id, options);
 
     if ('created_time' in page) {
-      builder.#updateMetadata(page as Notion.PageObjectResponse);
+      builder.#updateMetadata(page);
     }
 
     return builder;
@@ -144,6 +147,7 @@ export class PageBuilder {
     return this;
   }
 
+  // oxlint-disable-next-line typescript/no-duplicate-type-constituents -- Preserve the documented emoji alias in public declarations.
   icon(icon: string | Emoji) {
     if (isUrl(icon)) {
       this.#data.icon = {
@@ -155,7 +159,7 @@ export class PageBuilder {
     } else if (isEmoji(icon)) {
       this.#data.icon = {
         type: 'emoji',
-        emoji: icon as EmojiRequest,
+        emoji: icon,
       };
     } else {
       throw new ParameterValidationError(
@@ -173,19 +177,22 @@ export class PageBuilder {
     value: PropertyValueType<T>,
   ) {
     switch (type) {
-      case 'title':
+      case 'title': {
         if (!isString(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.title(value, key);
-      case 'rich_text':
+      }
+      case 'rich_text': {
         if (!isString(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.richText(key, value);
-      case 'checkbox':
+      }
+      case 'checkbox': {
         if (!isBoolean(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.checkbox(key, value);
-      case 'date':
+      }
+      case 'date': {
         if (
           // prettier-ignore
           !(value instanceof Date)
@@ -196,46 +203,57 @@ export class PageBuilder {
           throw new ParameterValidationError(E.INVALID_VALUE);
         }
         return this.date(key, value);
-      case 'files':
+      }
+      case 'files': {
         if (!isString(value) && !isArrayOfStrings(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.files(key, value);
-      case 'multi_select':
+      }
+      case 'multi_select': {
         if (!isString(value) && !isArrayOfStrings(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.multiSelect(key, value);
-      case 'number':
+      }
+      case 'number': {
         if (!isNumber(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.number(key, value);
-      case 'people':
+      }
+      case 'people': {
         if (!isString(value) && !isArrayOfStrings(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.people(key, value);
-      case 'phone_number':
+      }
+      case 'phone_number': {
         if (!isString(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.phoneNumber(key, value);
-      case 'relation':
+      }
+      case 'relation': {
         if (!isString(value) && !isArrayOfStrings(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.relation(key, value);
-      case 'select':
+      }
+      case 'select': {
         if (!isString(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.select(key, value);
-      case 'status':
+      }
+      case 'status': {
         if (!isString(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.status(key, value);
-      case 'url':
+      }
+      case 'url': {
         if (!isString(value))
           throw new ParameterValidationError(E.INVALID_VALUE);
         return this.url(key, value);
-      default:
+      }
+      default: {
         throw new ParameterValidationError(
           `Unsupported property type: ${type}`,
         );
+      }
     }
   }
 
@@ -363,7 +381,9 @@ export class PageBuilder {
   }
 
   url(key: PropertyKey, value: string) {
-    if (!isUrl(value)) throw new ParameterValidationError('Invalid URL.');
+    if (!isUrl(value)) {
+      throw new ParameterValidationError('Invalid URL.');
+    }
 
     this.#data.properties[key] = {
       url: value,
@@ -378,7 +398,9 @@ export class PageBuilder {
     this.#updateMetadata(data as Notion.PageObjectResponse);
 
     // don't return the page object if it is a partial response
-    if (this.#isPartialPageObjectResponse(data)) return undefined;
+    if (this.#isPartialPageObjectResponse(data)) {
+      return undefined;
+    }
 
     return data as Notion.PageObjectResponse;
   }
@@ -424,19 +446,21 @@ export class PageBuilder {
   #isPartialPageObjectResponse(
     data: Notion.PageObjectResponse | Notion.PartialPageObjectResponse,
   ): data is Notion.PartialPageObjectResponse {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     return !(data as any).created_time;
   }
 
   #isFullPageObjectResponse(
     data: Notion.PageObjectResponse | Notion.PartialPageObjectResponse,
   ): data is Notion.PageObjectResponse {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     return !!(data as any).created_time;
   }
 
   #updateMetadata(metadata: Notion.PageObjectResponse) {
-    if (!this.#isFullPageObjectResponse(metadata)) return;
+    if (!this.#isFullPageObjectResponse(metadata)) {
+      return;
+    }
 
     this.#data.properties = this.#transformPropertiesResponseToRequest(
       metadata.properties,
@@ -453,156 +477,177 @@ export class PageBuilder {
   }
 
   #transformPropertiesResponseToRequest(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     input: Record<string, any>,
   ) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     const result: Record<string, any> = {};
 
     for (const [key, value] of Object.entries(input)) {
       const { type } = value;
 
       switch (type) {
-        case 'title':
+        case 'title': {
           result[key] = {
             title: value.title,
             type,
           };
           break;
+        }
 
-        case 'rich_text':
+        case 'rich_text': {
           result[key] = {
             rich_text: value.rich_text,
             type,
           };
           break;
+        }
 
-        case 'number':
+        case 'number': {
           result[key] = {
             number: value.number,
             type,
           };
           break;
+        }
 
-        case 'url':
+        case 'url': {
           result[key] = {
             url: value.url,
             type,
           };
           break;
+        }
 
-        case 'select':
+        case 'select': {
           result[key] = {
             select: value.select,
             type,
           };
           break;
+        }
 
-        case 'multi_select':
+        case 'multi_select': {
           result[key] = {
             multi_select: value.multi_select,
             type,
           };
           break;
+        }
 
-        case 'people':
+        case 'people': {
           result[key] = {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // oxlint-disable-next-line typescript/no-explicit-any
             people: value.people.map((p: any) => (p.id ? { id: p.id } : p)),
             type,
           };
           break;
+        }
 
-        case 'email':
+        case 'email': {
           result[key] = {
             email: value.email,
             type,
           };
           break;
+        }
 
-        case 'phone_number':
+        case 'phone_number': {
           result[key] = {
             phone_number: value.phone_number,
             type,
           };
           break;
+        }
 
-        case 'date':
+        case 'date': {
           result[key] = {
             date: value.date,
             type,
           };
           break;
+        }
 
-        case 'checkbox':
+        case 'checkbox': {
           result[key] = {
             checkbox: value.checkbox,
             type,
           };
           break;
+        }
 
-        case 'relation':
+        case 'relation': {
           result[key] = {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // oxlint-disable-next-line typescript/no-explicit-any
             relation: value.relation.map((r: any) => ({ id: r.id })),
             type,
           };
           break;
+        }
 
-        case 'verification':
+        case 'verification': {
           result[key] = {
             verification: value.verification,
             type,
           };
           break;
+        }
 
-        case 'status':
+        case 'status': {
           result[key] = {
             status: value.status,
             type,
           };
           break;
+        }
 
-        case 'formula':
+        case 'formula': {
           result[key] = {
             formula: value.formula,
             type,
           };
           break;
+        }
 
-        case 'unique_id':
+        case 'unique_id': {
           result[key] = {
             unique_id: value.unique_id,
             type,
           };
           break;
+        }
 
-        case 'button':
+        case 'button': {
           result[key] = {
             button: {},
             type,
           };
           break;
+        }
 
-        case 'files':
+        case 'files': {
           result[key] = transformFiles(value, type);
           break;
+        }
 
-        case 'rollup':
+        case 'rollup': {
           result[key] = {
             rollup: transformRollup(value.rollup),
             type,
           };
           break;
+        }
 
         case 'created_by':
         case 'created_time':
         case 'last_edited_by':
-        case 'last_edited_time':
+        case 'last_edited_time': {
           continue;
+        }
 
-        default:
+        default: {
           break;
+        }
       }
     }
 
@@ -610,11 +655,11 @@ export class PageBuilder {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 function transformFiles(item: any, type: string) {
   return {
     type,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     files: item.files.map((file: any) => {
       if ('file' in file) {
         return {
@@ -638,90 +683,115 @@ function transformFiles(item: any, type: string) {
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 function transformRollup(rollup: any) {
   const base = { function: rollup.function };
 
   switch (rollup.type) {
-    case 'number':
+    case 'number': {
       return {
         ...base,
         type: 'number',
         number: rollup.number,
       };
-    case 'date':
+    }
+    case 'date': {
       return {
         ...base,
         type: 'date',
         date: rollup.date,
       };
-    case 'array':
+    }
+    case 'array': {
       return {
         ...base,
         type: 'array',
         array: rollup.array.map(transformRollupArrayItem),
       };
-    default:
+    }
+    default: {
       return rollup;
+    }
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 function transformRollupArrayItem(item: any) {
   const { type } = item;
 
   switch (type) {
-    case 'number':
+    case 'number': {
       return { type, number: item.number };
-    case 'url':
+    }
+    case 'url': {
       return { type, url: item.url };
-    case 'select':
+    }
+    case 'select': {
       return { type, select: item.select };
-    case 'multi_select':
+    }
+    case 'multi_select': {
       return { type, multi_select: item.multi_select };
-    case 'status':
+    }
+    case 'status': {
       return { type, status: item.status };
-    case 'date':
+    }
+    case 'date': {
       return { type, date: item.date };
-    case 'email':
+    }
+    case 'email': {
       return { type, email: item.email };
-    case 'phone_number':
+    }
+    case 'phone_number': {
       return { type, phone_number: item.phone_number };
-    case 'checkbox':
+    }
+    case 'checkbox': {
       return { type, checkbox: item.checkbox };
-    case 'files':
+    }
+    case 'files': {
       return transformFiles(item, type);
+    }
     case 'created_by':
-    case 'last_edited_by':
+    case 'last_edited_by': {
       return { type, [type]: item[type] };
+    }
     case 'created_time':
-    case 'last_edited_time':
+    case 'last_edited_time': {
       return { type, [type]: item[type] };
-    case 'formula':
+    }
+    case 'formula': {
       return { type, formula: item.formula };
-    case 'button':
+    }
+    case 'button': {
       return { type, button: {} };
-    case 'unique_id':
+    }
+    case 'unique_id': {
       return { type, unique_id: item.unique_id };
-    case 'verification':
+    }
+    case 'verification': {
       return { type, verification: item.verification };
-    case 'title':
+    }
+    case 'title': {
       return { type, title: item.title };
-    case 'rich_text':
+    }
+    case 'rich_text': {
       return { type, rich_text: item.rich_text };
-    case 'people':
+    }
+    case 'people': {
       return {
         type,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         people: item.people.map((p: any) => (p.id ? { id: p.id } : p)),
       };
-    case 'relation':
+    }
+    case 'relation': {
       return {
         type,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         relation: item.relation.map((r: any) => ({ id: r.id })),
       };
-    default:
+    }
+    default: {
       return item;
+    }
   }
 }

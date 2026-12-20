@@ -50,7 +50,7 @@ export async function queryDataSource(
     );
 
     if (!response.ok) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // oxlint-disable-next-line typescript/no-explicit-any
       const errorJson: NotionErrorResponse = (await response.json()) as any;
       throw new NotionError(errorJson);
     }
@@ -65,14 +65,13 @@ export async function queryDataSource(
   };
 
   let nextCursor: string | undefined = options?.cursor ?? undefined;
-  // eslint-disable-next-line no-useless-assignment
   let hasMore = true;
-  const allResults: Array<
+  const allResults: (
     | Notion.PageObjectResponse
     | Notion.PartialPageObjectResponse
     | Notion.PartialDataSourceObjectResponse
     | Notion.DataSourceObjectResponse
-  > = [];
+  )[] = [];
   do {
     const response = await doQuery(nextCursor);
     nextCursor = response.cursor ?? undefined;

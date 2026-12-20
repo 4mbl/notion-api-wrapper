@@ -10,33 +10,54 @@ export function processQueryData(
   data: Notion.QueryDataSourceResponse,
   options?: PropOptions,
 ) {
-  if (options?.remove || options?.keep)
+  if (options?.remove || options?.keep) {
     data = removeProps(data, options) as Notion.QueryDataSourceResponse;
+  }
 
-  if (options?.simplifyProps) data = simplifyProps(data, options);
+  if (options?.simplifyProps) {
+    data = simplifyProps(data, options);
+  }
   return data;
 }
 
 export function removeProps(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   data: any,
   options?: PropOptions,
 ): Notion.QueryDataSourceResponse | Notion.DataSourceObjectResponse {
   const removeMetadata: string[] = [];
   const removeProps: string[] = [];
 
-  if (options?.remove?.userIds)
+  if (options?.remove?.userIds) {
     removeMetadata.push('created_by', 'last_edited_by');
-  if (options?.remove?.url) removeMetadata.push('url');
-  if (options?.remove?.publicUrl) removeMetadata.push('public_url');
-  if (options?.remove?.pageTimestamps)
+  }
+  if (options?.remove?.url) {
+    removeMetadata.push('url');
+  }
+  if (options?.remove?.publicUrl) {
+    removeMetadata.push('public_url');
+  }
+  if (options?.remove?.pageTimestamps) {
     removeMetadata.push('created_time', 'last_edited_time');
-  if (options?.remove?.objectType) removeMetadata.push('object');
-  if (options?.remove?.id) removeMetadata.push('id');
-  if (options?.remove?.icon) removeMetadata.push('icon');
-  if (options?.remove?.cover) removeMetadata.push('cover');
-  if (options?.remove?.parent) removeMetadata.push('parent');
-  if (options?.remove?.inTrash) removeMetadata.push('in_trash');
+  }
+  if (options?.remove?.objectType) {
+    removeMetadata.push('object');
+  }
+  if (options?.remove?.id) {
+    removeMetadata.push('id');
+  }
+  if (options?.remove?.icon) {
+    removeMetadata.push('icon');
+  }
+  if (options?.remove?.cover) {
+    removeMetadata.push('cover');
+  }
+  if (options?.remove?.parent) {
+    removeMetadata.push('parent');
+  }
+  if (options?.remove?.inTrash) {
+    removeMetadata.push('in_trash');
+  }
 
   if (options?.keep || options?.remove?.customProps) {
     for (const item of data.results) {
@@ -58,23 +79,31 @@ export function removeProps(
   }
 
   if (data.object === 'list') {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     const removeMetadataFromPage = (obj: any) => {
-      for (const prop of removeMetadata) delete obj[prop];
-      for (const prop of removeProps) delete obj.properties[prop];
+      for (const prop of removeMetadata) {
+        delete obj[prop];
+      }
+      for (const prop of removeProps) {
+        delete obj.properties[prop];
+      }
       return obj;
     };
 
     return {
       ...data,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // oxlint-disable-next-line typescript/no-explicit-any
       results: data.results.map((page: any) => removeMetadataFromPage(page)),
     };
   } else if (data.object === 'database') {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     const removeMetadataFromPage = (obj: any) => {
-      for (const prop of removeMetadata) delete obj[prop];
-      for (const prop of removeProps) delete obj.properties[prop];
+      for (const prop of removeMetadata) {
+        delete obj[prop];
+      }
+      for (const prop of removeProps) {
+        delete obj.properties[prop];
+      }
       return obj;
     };
 
@@ -84,10 +113,14 @@ export function removeProps(
   return data;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 export function simplifyProps(data: any, options?: PropOptions) {
-  if (!data) return [];
-  if (!options?.simplifyProps && !options?.simpleIcon) return data;
+  if (!data) {
+    return [];
+  }
+  if (!options?.simplifyProps && !options?.simpleIcon) {
+    return data;
+  }
 
   for (const page of data.results) {
     if (options?.simpleIcon && page.icon) {
@@ -100,7 +133,9 @@ export function simplifyProps(data: any, options?: PropOptions) {
         page[prop] = simplifyProp(page.properties[prop], options);
         delete page.properties[prop];
       }
-      if (Object.keys(page.properties).length === 0) delete page.properties;
+      if (Object.keys(page.properties).length === 0) {
+        delete page.properties;
+      }
     }
   }
   return data as SimpleDatabasePage[];
@@ -111,27 +146,35 @@ function simplifyProp(
   options?: PropOptions,
 ): SimpleProperty {
   switch (prop.type) {
-    case 'title':
+    case 'title': {
       return prop.title
         .map((text: Notion.RichTextItemResponse) => text.plain_text)
         .join('');
-    case 'rich_text':
+    }
+    case 'rich_text': {
       return prop.rich_text
         .map((text: Notion.RichTextItemResponse) => text.plain_text)
         .join('');
-    case 'number':
+    }
+    case 'number': {
       return prop.number;
-    case 'select':
+    }
+    case 'select': {
       return prop.select?.name ?? null;
-    case 'multi_select':
+    }
+    case 'multi_select': {
       return prop.multi_select?.map((option: { name: string }) => option.name);
-    case 'status':
+    }
+    case 'status': {
       return prop.status?.name ?? null;
-    case 'date':
+    }
+    case 'date': {
       return prop.date?.start ? new Date(prop.date?.start) : null;
-    case 'people':
+    }
+    case 'people': {
       return prop.people?.map((person: { id: string }) => person.id);
-    case 'files':
+    }
+    case 'files': {
       return prop.files?.map((value) =>
         value.type === 'file'
           ? value.file.url
@@ -139,23 +182,30 @@ function simplifyProp(
             ? value.external.url
             : null,
       );
-    case 'checkbox':
+    }
+    case 'checkbox': {
       return prop.checkbox;
-    case 'url':
+    }
+    case 'url': {
       return prop.url;
-    case 'email':
+    }
+    case 'email': {
       return prop.email;
-    case 'phone_number':
+    }
+    case 'phone_number': {
       return prop.phone_number;
-    case 'formula':
+    }
+    case 'formula': {
       if (prop.formula.type === 'string') return prop.formula.string;
       if (prop.formula.type === 'number') return prop.formula.number;
       if (prop.formula.type === 'boolean') return prop.formula.boolean;
       if (prop.formula.type === 'date') return prop.formula.date?.start ?? null;
       return null;
-    case 'relation':
+    }
+    case 'relation': {
       return prop.relation?.map((relation: { id: string }) => relation.id);
-    case 'rollup':
+    }
+    case 'rollup': {
       if (prop.rollup.type === 'array') {
         const rollup = prop.rollup.array;
         const simpleRollup = rollup?.map((item) =>
@@ -169,23 +219,31 @@ function simplifyProp(
         return prop.rollup.number;
       }
       return null;
-    case 'created_time':
+    }
+    case 'created_time': {
       return prop.created_time;
-    case 'created_by':
+    }
+    case 'created_by': {
       if (options?.remove?.userIds) return null;
       else return prop.created_by.id;
-    case 'last_edited_time':
+    }
+    case 'last_edited_time': {
       return prop.last_edited_time;
-    case 'last_edited_by':
+    }
+    case 'last_edited_by': {
       if (options?.remove?.userIds) return null;
       else return prop.last_edited_by.id;
-    case 'unique_id':
+    }
+    case 'unique_id': {
       return prop.unique_id.prefix + '-' + prop.unique_id.number;
-    case 'verification':
+    }
+    case 'verification': {
       return prop.verification?.state as string;
+    }
 
-    default:
+    default: {
       return prop.id;
+    }
   }
 }
 
@@ -200,9 +258,11 @@ function emojiToHex(emoji: string) {
 
 export function getIconUrl(icon: Notion.DatabaseObjectResponse['icon']) {
   let iconUrl: string | undefined = undefined;
-  if (icon?.type === 'external') iconUrl = icon?.external?.url;
-  else if (icon?.type === 'file') iconUrl = icon?.file?.url;
-  else if (icon?.type === 'emoji') {
+  if (icon?.type === 'external') {
+    iconUrl = icon?.external?.url;
+  } else if (icon?.type === 'file') {
+    iconUrl = icon?.file?.url;
+  } else if (icon?.type === 'emoji') {
     iconUrl = `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/${emojiToHex(
       icon.emoji,
     )}.png`;
@@ -215,6 +275,6 @@ export function getIconUrl(icon: Notion.DatabaseObjectResponse['icon']) {
 
 export function geDatabasetIdFromUrl(url: string) {
   const regex = /\/([^/?]+)\?/;
-  const match = url.match(regex);
+  const match = regex.exec(url);
   return match?.[1] ? match[1] : null;
 }
