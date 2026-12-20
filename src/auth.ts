@@ -1,7 +1,7 @@
 import { AuthenticationError, E } from './internal/errors.js';
 
 export function getApiKey(options?: { notionToken?: string }) {
-  const OLD_ENV = process.env.NOTION_API_KEY;
+  const OLD_ENV = process.env['NOTION_API_KEY'];
 
   if (OLD_ENV) {
     process.emitWarning(
@@ -10,7 +10,7 @@ export function getApiKey(options?: { notionToken?: string }) {
     );
   }
 
-  const apiKey = options?.notionToken ?? process.env.NOTION_TOKEN ?? OLD_ENV;
+  const apiKey = options?.notionToken ?? process.env['NOTION_TOKEN'] ?? OLD_ENV;
 
   if (!apiKey) throw new AuthenticationError(E.NO_API_TOKEN);
   return apiKey;
