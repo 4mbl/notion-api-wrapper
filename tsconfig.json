@@ -1,39 +1,7 @@
 {
-  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@4mbl/tsconfig/node",
   "compilerOptions": {
-    /* Base Options */
     "lib": ["es2022"],
-    "types": ["node"],
-    "rootDir": "./src",
-    "module": "NodeNext",
-    "allowJs": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "moduleDetection": "force",
-
-    /* Output */
-    "target": "es2022",
-    "outDir": "./dist",
-    "sourceMap": true,
-    "declarationMap": true,
-    "declaration": true,
-    "esModuleInterop": true,
-    "verbatimModuleSyntax": true,
-
-    /* Linting */
-    "strict": true,
-    "checkJs": true,
-    "erasableSyntaxOnly": true,
-    "forceConsistentCasingInFileNames": true,
-    "allowSyntheticDefaultImports": true,
-    "noFallthroughCasesInSwitch": true,
-    "noImplicitAny": true,
-    "noImplicitOverride": true,
-    "noImplicitReturns": false,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noUncheckedIndexedAccess": true
-  },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+    "target": "es2022"
+  }
 }

@@ -168,6 +168,9 @@ importers:
 
   .:
     devDependencies:
+      '@4mbl/tsconfig':
+        specifier: 5.0.0-beta.3
+        version: 5.0.0-beta.3(typescript@7.1.2)
       '@changesets/cli':
         specifier: ^3.2.0
         version: 3.2.0
@@ -215,6 +218,14 @@ importers:
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.27.7)(yaml@2.9.1))
 
 packages:
+
+  '@4mbl/tsconfig@5.0.0-beta.3':
+    resolution: {integrity: sha512-VstUo3eTmJxtYmlp3xbRM7g96y99qkppOt/ebLGZmFOYI5ZlweOqjgrFrEwJ463XRH76Ep3vhVFU3GnJOMYjTg==}
+    peerDependencies:
+      typescript: '>=6.0.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
@@ -1721,6 +1732,10 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
+
+  '@4mbl/tsconfig@5.0.0-beta.3(typescript@7.1.2)':
+    optionalDependencies:
+      typescript: 7.1.2
 
   '@cacheable/memory@2.2.0':
     dependencies:
