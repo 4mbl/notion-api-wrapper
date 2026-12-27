@@ -233,21 +233,13 @@ function simplifyProp(
       return prop.created_time;
     }
     case 'created_by': {
-      if (options?.remove?.userIds) {
-        return null;
-      } else {
-        return prop.created_by.id;
-      }
+      return options?.remove?.userIds ? null : prop.created_by.id;
     }
     case 'last_edited_time': {
       return prop.last_edited_time;
     }
     case 'last_edited_by': {
-      if (options?.remove?.userIds) {
-        return null;
-      } else {
-        return prop.last_edited_by.id;
-      }
+      return options?.remove?.userIds ? null : prop.last_edited_by.id;
     }
     case 'unique_id': {
       return prop.unique_id.prefix + '-' + prop.unique_id.number;

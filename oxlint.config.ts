@@ -63,7 +63,6 @@ export default defineConfig({
       rules: {
         'eslint/class-methods-use-this': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
-        'unicorn/prefer-ternary': 'off',
       },
     },
     {
@@ -76,7 +75,6 @@ export default defineConfig({
         'typescript/no-dynamic-delete': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
         'unicorn/prefer-logical-operator-over-ternary': 'off',
-        'unicorn/prefer-ternary': 'off',
       },
     },
   ],

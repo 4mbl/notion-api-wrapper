@@ -672,26 +672,24 @@ function transformFiles(item: any, type: string) {
   return {
     type,
     // oxlint-disable-next-line typescript/no-explicit-any
-    files: item.files.map((file: any) => {
-      if ('file' in file) {
-        return {
-          file: {
-            url: file.file.url,
-            expiry_time: file.file.expiry_time,
+    files: item.files.map((file: any) =>
+      'file' in file
+        ? {
+            file: {
+              url: file.file.url,
+              expiry_time: file.file.expiry_time,
+            },
+            name: file.name,
+            type: 'file',
+          }
+        : {
+            external: {
+              url: file.external.url,
+            },
+            name: file.name,
+            type: 'external',
           },
-          name: file.name,
-          type: 'file',
-        };
-      } else {
-        return {
-          external: {
-            url: file.external.url,
-          },
-          name: file.name,
-          type: 'external',
-        };
-      }
-    }),
+    ),
   };
 }
 
