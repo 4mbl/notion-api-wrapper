@@ -87,12 +87,6 @@ export default defineConfig({
       },
     },
     {
-      files: ['src/naw-types.ts'],
-      rules: {
-        'typescript/consistent-indexed-object-style': 'off',
-      },
-    },
-    {
       files: ['src/page-builder.ts'],
       rules: {
         'eslint/class-methods-use-this': 'off',

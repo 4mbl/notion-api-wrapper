@@ -78,6 +78,7 @@ export type SimpleDatabasePage = {
 } & SimpleProperties;
 
 export type SimpleProperties = {
+  // oxlint-disable-next-line typescript/consistent-indexed-object-style -- Preserve string | number in keyof SimpleProperties.
   [key: string]: SimpleProperty;
 };
 
