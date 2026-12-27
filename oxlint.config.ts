@@ -53,12 +53,6 @@ export default defineConfig({
       },
     },
     {
-      files: ['src/internal/errors.ts'],
-      rules: {
-        'unicorn/custom-error-definition': 'off',
-      },
-    },
-    {
       files: ['src/internal/fetch-with-retry.ts'],
       rules: {
         'eslint/no-await-in-loop': 'off',

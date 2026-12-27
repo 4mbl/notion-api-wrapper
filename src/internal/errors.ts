@@ -14,21 +14,17 @@ export const W = {
 
 export class ParameterValidationError extends Error {
   override name: string;
-  override message: string;
   constructor(message: string) {
     super(message);
     this.name = 'ParameterValidationError';
-    this.message = message;
   }
 }
 
 export class AuthenticationError extends Error {
   override name: string;
-  override message: string;
   constructor(message: string) {
     super(message);
     this.name = 'AuthenticationError';
-    this.message = message;
   }
 }
 
@@ -50,7 +46,6 @@ export class NotionError extends Error {
   constructor(error: NotionErrorResponse) {
     const formatted = `[${error.status} ${error.code}] ${error.message} (request_id: ${error.request_id})`;
     super(formatted);
-    this.message = formatted;
     this.status = error.status;
     this.code = error.code;
     this.requestId = error.request_id;
