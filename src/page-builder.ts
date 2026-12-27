@@ -410,7 +410,7 @@ export class PageBuilder {
     this.#updateMetadata(data as Notion.PageObjectResponse);
 
     // don't return the page object if it is a partial response
-    if (this.#isPartialPageObjectResponse(data)) {
+    if (PageBuilder.#isPartialPageObjectResponse(data)) {
       return undefined;
     }
 
@@ -436,7 +436,7 @@ export class PageBuilder {
   ) {
     const data = await updatePage(id, this.#data, this.#requestOptions);
 
-    if (!this.#isPartialPageObjectResponse(data)) {
+    if (!PageBuilder.#isPartialPageObjectResponse(data)) {
       this.#updateMetadata(data);
     }
 
@@ -455,14 +455,14 @@ export class PageBuilder {
     return data;
   }
 
-  #isPartialPageObjectResponse(
+  static #isPartialPageObjectResponse(
     data: Notion.PageObjectResponse | Notion.PartialPageObjectResponse,
   ): data is Notion.PartialPageObjectResponse {
     // oxlint-disable-next-line typescript/no-explicit-any
     return !(data as any).created_time;
   }
 
-  #isFullPageObjectResponse(
+  static #isFullPageObjectResponse(
     data: Notion.PageObjectResponse | Notion.PartialPageObjectResponse,
   ): data is Notion.PageObjectResponse {
     // oxlint-disable-next-line typescript/no-explicit-any
@@ -470,11 +470,11 @@ export class PageBuilder {
   }
 
   #updateMetadata(metadata: Notion.PageObjectResponse) {
-    if (!this.#isFullPageObjectResponse(metadata)) {
+    if (!PageBuilder.#isFullPageObjectResponse(metadata)) {
       return;
     }
 
-    this.#data.properties = this.#transformPropertiesResponseToRequest(
+    this.#data.properties = PageBuilder.#transformPropertiesResponseToRequest(
       metadata.properties,
     );
 
@@ -488,7 +488,7 @@ export class PageBuilder {
     this.#data.in_trash = metadata.in_trash;
   }
 
-  #transformPropertiesResponseToRequest(
+  static #transformPropertiesResponseToRequest(
     // oxlint-disable-next-line typescript/no-explicit-any
     input: Record<string, any>,
   ) {

@@ -55,7 +55,6 @@ export default defineConfig({
     {
       files: ['src/page-builder.ts'],
       rules: {
-        'eslint/class-methods-use-this': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
       },
     },
