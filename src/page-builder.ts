@@ -407,14 +407,14 @@ export class PageBuilder {
   async create() {
     const data = await createPage(this.#data, this.#requestOptions);
 
-    this.#updateMetadata(data as Notion.PageObjectResponse);
+    this.#updateMetadata(data);
 
     // don't return the page object if it is a partial response
     if (PageBuilder.#isPartialPageObjectResponse(data)) {
       return undefined;
     }
 
-    return data as Notion.PageObjectResponse;
+    return data;
   }
 
   /** Fetches data of an existing page and updates this object with the property state. */
@@ -424,7 +424,7 @@ export class PageBuilder {
   ) {
     const data = await retrievePage(id, this.#requestOptions);
 
-    this.#updateMetadata(data as Notion.PageObjectResponse);
+    this.#updateMetadata(data);
 
     return data;
   }
@@ -450,7 +450,7 @@ export class PageBuilder {
   ) {
     const data = await trashPage(id, this.#requestOptions);
 
-    this.#updateMetadata(data as Notion.PageObjectResponse);
+    this.#updateMetadata(data);
 
     return data;
   }
@@ -458,18 +458,18 @@ export class PageBuilder {
   static #isPartialPageObjectResponse(
     data: Notion.PageObjectResponse | Notion.PartialPageObjectResponse,
   ): data is Notion.PartialPageObjectResponse {
-    // oxlint-disable-next-line typescript/no-explicit-any
-    return !(data as any).created_time;
+    return !PageBuilder.#isFullPageObjectResponse(data);
   }
 
   static #isFullPageObjectResponse(
     data: Notion.PageObjectResponse | Notion.PartialPageObjectResponse,
   ): data is Notion.PageObjectResponse {
-    // oxlint-disable-next-line typescript/no-explicit-any
-    return !!(data as any).created_time;
+    return 'created_time' in data && Boolean(data.created_time);
   }
 
-  #updateMetadata(metadata: Notion.PageObjectResponse) {
+  #updateMetadata(
+    metadata: Notion.PageObjectResponse | Notion.PartialPageObjectResponse,
+  ) {
     if (!PageBuilder.#isFullPageObjectResponse(metadata)) {
       return;
     }

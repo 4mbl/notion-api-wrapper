@@ -5,6 +5,7 @@ import {
   type NotionErrorResponse,
 } from '../../internal/errors.js';
 import { getNotionFetch } from '../../internal/fetch-with-retry.js';
+import { readNotionJson } from '../../internal/response-json.js';
 import type { RequestOptions } from '../../naw-types.js';
 import type * as Notion from '../../notion-types/index.js';
 import { validateApiVersion, validateObjectId } from '../../validation.js';
@@ -31,12 +32,11 @@ export async function trashPage(
   });
 
   if (!response.ok) {
-    // oxlint-disable-next-line typescript/no-explicit-any
-    const errorJson: NotionErrorResponse = (await response.json()) as any;
+    const errorJson = await readNotionJson<NotionErrorResponse>(response);
     throw new NotionError(errorJson);
   }
 
-  return response.json() as Promise<
+  return readNotionJson<
     Notion.PageObjectResponse | Notion.PartialPageObjectResponse
-  >;
+  >(response);
 }

@@ -123,6 +123,7 @@ class NotionDataSourceIterator<
     }
 
     const batch = await this.#getNextBatch();
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The runtime yield size selects the matching conditional return type.
     const value = (this.#yieldSize === 1 ? batch.at(0) : batch) as Y extends 1
       ? T
       : T[];
@@ -179,6 +180,7 @@ class NotionDataSourceIterator<
     if (!response.hasMore) {
       this.#moreToFetch = false;
     }
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Preserve the page type supplied by the iterator caller.
     return response.results as T[];
   }
 }

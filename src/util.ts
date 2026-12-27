@@ -12,6 +12,7 @@ export function processQueryData(
 ) {
   let result = data;
   if (options?.remove || options?.keep) {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- A query response remains a query response after property removal.
     result = removeProps(result, options) as Notion.QueryDataSourceResponse;
   }
 
@@ -135,6 +136,7 @@ export function simplifyProps(data: any, options?: PropOptions) {
       }
     }
   }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Preserve the existing public return type for simplified results.
   return data as SimpleDatabasePage[];
 }
 
@@ -241,6 +243,7 @@ function simplifyProp(
       return `${prop.unique_id.prefix}-${prop.unique_id.number}`;
     }
     case 'verification': {
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Preserve the existing behavior for absent verification data.
       return prop.verification?.state as string;
     }
 
