@@ -32,7 +32,6 @@ export default defineConfig({
       files: ['src/api/data-sources/search.ts'],
       rules: {
         'typescript/no-unsafe-type-assertion': 'off',
-        'unicorn/consistent-function-scoping': 'off',
       },
     },
     {

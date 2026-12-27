@@ -39,30 +39,6 @@ export async function searchFromDataSource(
   const apiKey = getApiKey(options);
   const request = getNotionFetch(options);
 
-  const convertMatchType = (matchType: MatchType) => {
-    switch (matchType) {
-      case 'equals': {
-        return 'equals';
-      }
-      case 'contains': {
-        return 'contains';
-      }
-      case 'startsWith': {
-        return 'starts_with';
-      }
-      case 'endsWith': {
-        return 'ends_with';
-      }
-      case 'notEquals': {
-        return 'does_not_equal';
-      }
-      case 'notContains': {
-        return 'does_not_contain';
-      }
-      // no default
-    }
-  };
-
   const response = await request(
     `https://api.notion.com/v1/data_sources/${id}/query`,
     {
@@ -92,4 +68,28 @@ export async function searchFromDataSource(
   const data = (await response.json()) as Notion.QueryDataSourceResponse;
 
   return processQueryData(data, options?.propOptions);
+}
+
+function convertMatchType(matchType: MatchType) {
+  switch (matchType) {
+    case 'equals': {
+      return 'equals';
+    }
+    case 'contains': {
+      return 'contains';
+    }
+    case 'startsWith': {
+      return 'starts_with';
+    }
+    case 'endsWith': {
+      return 'ends_with';
+    }
+    case 'notEquals': {
+      return 'does_not_equal';
+    }
+    case 'notContains': {
+      return 'does_not_contain';
+    }
+    // no default
+  }
 }
