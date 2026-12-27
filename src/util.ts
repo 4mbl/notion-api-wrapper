@@ -27,7 +27,7 @@ export function removeProps(
   options?: PropOptions,
 ): Notion.QueryDataSourceResponse | Notion.DataSourceObjectResponse {
   const removeMetadata: string[] = [];
-  const removeProps: string[] = [];
+  const propsToRemove: string[] = [];
 
   if (options?.remove?.userIds) {
     removeMetadata.push('created_by', 'last_edited_by');
@@ -85,7 +85,7 @@ export function removeProps(
       for (const prop of removeMetadata) {
         delete obj[prop];
       }
-      for (const prop of removeProps) {
+      for (const prop of propsToRemove) {
         delete obj.properties[prop];
       }
       return obj;
@@ -102,7 +102,7 @@ export function removeProps(
       for (const prop of removeMetadata) {
         delete obj[prop];
       }
-      for (const prop of removeProps) {
+      for (const prop of propsToRemove) {
         delete obj.properties[prop];
       }
       return obj;
