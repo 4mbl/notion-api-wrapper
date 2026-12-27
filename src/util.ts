@@ -243,7 +243,7 @@ function simplifyProp(
       return `${prop.unique_id.prefix}-${prop.unique_id.number}`;
     }
     case 'verification': {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Preserve the existing behavior for absent verification data.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The public property type excludes undefined, but verification may be absent.
       return prop.verification?.state as string;
     }
 

@@ -24,7 +24,7 @@ export class FilterBuilder {
 
   build(operator: 'AND' | 'OR'): BuiltFilter | undefined {
     if (this.#filters.length === 0) {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Preserve the empty filter returned by the public builder.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- A builder with no filters returns {}, which the request type excludes.
       return {} as BuiltFilter;
     }
 
@@ -32,7 +32,7 @@ export class FilterBuilder {
       return this.#filters[0];
     }
 
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Preserve the builder’s existing support for nested filters.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The request type limits nesting, but the builder accepts any built filter.
     return {
       [operator.toLowerCase()]: this.#filters,
     } as BuiltFilter;
