@@ -24,8 +24,7 @@ export class FilterBuilder {
 
   build(operator: 'AND' | 'OR'): BuiltFilter | undefined {
     if (this.#filters.length === 0) {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- A builder with no filters returns {}, which the request type excludes.
-      return {} as BuiltFilter;
+      return undefined;
     }
 
     if (this.#filters.length === 1) {
