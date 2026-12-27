@@ -114,11 +114,5 @@ export default defineConfig({
         'unicorn/prefer-ternary': 'off',
       },
     },
-    {
-      files: ['src/validation.ts'],
-      rules: {
-        'eslint/no-new': 'off',
-      },
-    },
   ],
 });

@@ -11,12 +11,7 @@ export function isUrl(input: string) {
     return true;
   }
 
-  try {
-    new URL(input);
-    return true;
-  } catch {
-    return false;
-  }
+  return URL.canParse(input);
 }
 
 export function isString(input: SimpleProperty) {
