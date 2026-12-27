@@ -31,7 +31,6 @@ export default defineConfig({
     {
       files: ['src/api/data-sources/search.ts'],
       rules: {
-        'eslint/default-case': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
         'unicorn/consistent-function-scoping': 'off',
       },

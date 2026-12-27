@@ -59,6 +59,7 @@ export async function searchFromDataSource(
       case 'notContains': {
         return 'does_not_contain';
       }
+      // no default
     }
   };
 
