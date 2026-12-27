@@ -50,11 +50,6 @@ export default defineConfig({
       files: ['src/index.ts'],
       rules: {
         'oxc/no-barrel-file': 'off',
-        'import/first': 'off',
-        'import/newline-after-import': 'off',
-        'typescript/consistent-type-imports': 'off',
-        'typescript/consistent-type-exports': 'off',
-        'unicorn/prefer-export-from': 'off',
       },
     },
     {
