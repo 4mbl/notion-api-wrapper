@@ -140,7 +140,11 @@ class NotionDataSourceIterator<
       this.#cachedResults.length > 0 &&
       nextBatch.length < this.#yieldSize
     ) {
-      nextBatch.push(this.#cachedResults.shift()!);
+      const result = this.#cachedResults.shift();
+      if (result === undefined) {
+        break;
+      }
+      nextBatch.push(result);
     }
     return nextBatch;
   }
