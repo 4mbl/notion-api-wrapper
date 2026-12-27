@@ -100,7 +100,6 @@ export default defineConfig({
       files: ['src/page-builder.ts'],
       rules: {
         'eslint/class-methods-use-this': 'off',
-        'eslint/curly': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
         'unicorn/prefer-ternary': 'off',
       },
@@ -108,7 +107,6 @@ export default defineConfig({
     {
       files: ['src/util.ts'],
       rules: {
-        'eslint/curly': 'off',
         'eslint/guard-for-in': 'off',
         'eslint/no-param-reassign': 'off',
         'eslint/no-shadow': 'off',

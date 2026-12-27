@@ -196,10 +196,18 @@ function simplifyProp(
       return prop.phone_number;
     }
     case 'formula': {
-      if (prop.formula.type === 'string') return prop.formula.string;
-      if (prop.formula.type === 'number') return prop.formula.number;
-      if (prop.formula.type === 'boolean') return prop.formula.boolean;
-      if (prop.formula.type === 'date') return prop.formula.date?.start ?? null;
+      if (prop.formula.type === 'string') {
+        return prop.formula.string;
+      }
+      if (prop.formula.type === 'number') {
+        return prop.formula.number;
+      }
+      if (prop.formula.type === 'boolean') {
+        return prop.formula.boolean;
+      }
+      if (prop.formula.type === 'date') {
+        return prop.formula.date?.start ?? null;
+      }
       return null;
     }
     case 'relation': {
@@ -224,15 +232,21 @@ function simplifyProp(
       return prop.created_time;
     }
     case 'created_by': {
-      if (options?.remove?.userIds) return null;
-      else return prop.created_by.id;
+      if (options?.remove?.userIds) {
+        return null;
+      } else {
+        return prop.created_by.id;
+      }
     }
     case 'last_edited_time': {
       return prop.last_edited_time;
     }
     case 'last_edited_by': {
-      if (options?.remove?.userIds) return null;
-      else return prop.last_edited_by.id;
+      if (options?.remove?.userIds) {
+        return null;
+      } else {
+        return prop.last_edited_by.id;
+      }
     }
     case 'unique_id': {
       return prop.unique_id.prefix + '-' + prop.unique_id.number;

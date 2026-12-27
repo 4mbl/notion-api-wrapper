@@ -178,18 +178,21 @@ export class PageBuilder {
   ) {
     switch (type) {
       case 'title': {
-        if (!isString(value))
+        if (!isString(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.title(value, key);
       }
       case 'rich_text': {
-        if (!isString(value))
+        if (!isString(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.richText(key, value);
       }
       case 'checkbox': {
-        if (!isBoolean(value))
+        if (!isBoolean(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.checkbox(key, value);
       }
       case 'date': {
@@ -205,48 +208,57 @@ export class PageBuilder {
         return this.date(key, value);
       }
       case 'files': {
-        if (!isString(value) && !isArrayOfStrings(value))
+        if (!isString(value) && !isArrayOfStrings(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.files(key, value);
       }
       case 'multi_select': {
-        if (!isString(value) && !isArrayOfStrings(value))
+        if (!isString(value) && !isArrayOfStrings(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.multiSelect(key, value);
       }
       case 'number': {
-        if (!isNumber(value))
+        if (!isNumber(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.number(key, value);
       }
       case 'people': {
-        if (!isString(value) && !isArrayOfStrings(value))
+        if (!isString(value) && !isArrayOfStrings(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.people(key, value);
       }
       case 'phone_number': {
-        if (!isString(value))
+        if (!isString(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.phoneNumber(key, value);
       }
       case 'relation': {
-        if (!isString(value) && !isArrayOfStrings(value))
+        if (!isString(value) && !isArrayOfStrings(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.relation(key, value);
       }
       case 'select': {
-        if (!isString(value))
+        if (!isString(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.select(key, value);
       }
       case 'status': {
-        if (!isString(value))
+        if (!isString(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.status(key, value);
       }
       case 'url': {
-        if (!isString(value))
+        if (!isString(value)) {
           throw new ParameterValidationError(E.INVALID_VALUE);
+        }
         return this.url(key, value);
       }
       default: {
