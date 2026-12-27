@@ -37,7 +37,7 @@ function showHelp() {
 }
 
 function main() {
-  const [, , cmd, subcmd, arg] = argv;
+  const [cmd, subcmd, arg] = argv.slice(2);
   if (!cmd) {
     return showHelp();
   }

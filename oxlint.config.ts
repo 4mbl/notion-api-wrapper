@@ -37,12 +37,6 @@ export default defineConfig({
       },
     },
     {
-      files: ['src/cli/entry.ts'],
-      rules: {
-        'unicorn/no-unreadable-array-destructuring': 'off',
-      },
-    },
-    {
       files: ['src/cli/index.ts'],
       rules: {
         'eslint/no-underscore-dangle': 'off',
