@@ -10,14 +10,15 @@ export function processQueryData(
   data: Notion.QueryDataSourceResponse,
   options?: PropOptions,
 ) {
+  let result = data;
   if (options?.remove || options?.keep) {
-    data = removeProps(data, options) as Notion.QueryDataSourceResponse;
+    result = removeProps(result, options) as Notion.QueryDataSourceResponse;
   }
 
   if (options?.simplifyProps) {
-    data = simplifyProps(data, options);
+    result = simplifyProps(result, options);
   }
-  return data;
+  return result;
 }
 
 export function removeProps(

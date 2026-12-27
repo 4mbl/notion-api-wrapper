@@ -106,11 +106,12 @@ function parseRetryAfter(header: string | null): number | undefined {
 
 async function waitForRetry(delayMs: number): Promise<void> {
   // A single timer cannot represent waits longer than MAX_TIMER_DELAY_MS.
-  while (delayMs > MAX_TIMER_DELAY_MS) {
+  let remainingMs = delayMs;
+  while (remainingMs > MAX_TIMER_DELAY_MS) {
     await new Promise<void>((resolve) =>
       setTimeout(resolve, MAX_TIMER_DELAY_MS),
     );
-    delayMs -= MAX_TIMER_DELAY_MS;
+    remainingMs -= MAX_TIMER_DELAY_MS;
   }
-  await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
+  await new Promise<void>((resolve) => setTimeout(resolve, remainingMs));
 }
