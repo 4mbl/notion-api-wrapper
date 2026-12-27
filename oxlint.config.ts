@@ -41,12 +41,6 @@ export default defineConfig({
       },
     },
     {
-      files: ['src/index.ts'],
-      rules: {
-        'oxc/no-barrel-file': 'off',
-      },
-    },
-    {
       files: ['src/internal/fetch-with-retry.ts'],
       rules: {
         'eslint/no-await-in-loop': 'off',

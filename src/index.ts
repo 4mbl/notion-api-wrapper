@@ -21,4 +21,5 @@ export * from './util.js';
 
 // types
 export type * from './naw-types.js';
+// oxlint-disable-next-line oxc/no-barrel-file -- This type-only export does not load modules at runtime.
 export type * as NotionTypes from './notion-types/index.js';
