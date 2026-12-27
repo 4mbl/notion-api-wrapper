@@ -242,7 +242,7 @@ function simplifyProp(
       return options?.remove?.userIds ? null : prop.last_edited_by.id;
     }
     case 'unique_id': {
-      return prop.unique_id.prefix + '-' + prop.unique_id.number;
+      return `${prop.unique_id.prefix}-${prop.unique_id.number}`;
     }
     case 'verification': {
       return prop.verification?.state as string;

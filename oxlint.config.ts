@@ -69,7 +69,6 @@ export default defineConfig({
       files: ['src/util.ts'],
       rules: {
         'eslint/no-underscore-dangle': 'off',
-        'eslint/prefer-template': 'off',
         'typescript/no-dynamic-delete': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
         'unicorn/prefer-logical-operator-over-ternary': 'off',
