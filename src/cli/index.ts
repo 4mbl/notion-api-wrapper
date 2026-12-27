@@ -40,7 +40,7 @@ export function extractPageId(input: string, options?: { noPrint?: boolean }) {
     return;
   }
 
-  const pageId = input.replace(/.*([0-9a-f]{32}).*/i, '$1');
+  const pageId = input.replace(/.*(?<pageId>[0-9a-f]{32}).*/i, '$<pageId>');
   const formattedId = _formatUuid(pageId);
   if (!options?.noPrint) {
     console.log(formattedId);
@@ -81,9 +81,10 @@ export function extractBlockId(
     return;
   }
 
-  const blockMatch = /#(?:block-)?([0-9a-f]{32})/i.exec(urlWithBlock);
-  if (blockMatch && blockMatch[1]) {
-    const formattedId = _formatUuid(blockMatch[1]);
+  const blockId = /#(?:block-)?(?<blockId>[0-9a-f]{32})/i.exec(urlWithBlock)
+    ?.groups?.['blockId'];
+  if (blockId) {
+    const formattedId = _formatUuid(blockId);
     if (!options?.noPrint) {
       console.log(formattedId);
     }
@@ -96,5 +97,8 @@ export function extractBlockId(
 function _formatUuid(input: string) {
   return input
     .toLowerCase()
-    .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+    .replace(
+      /^(?<part1>.{8})(?<part2>.{4})(?<part3>.{4})(?<part4>.{4})(?<part5>.{12})$/,
+      '$<part1>-$<part2>-$<part3>-$<part4>-$<part5>',
+    );
 }

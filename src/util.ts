@@ -288,7 +288,7 @@ export function getIconUrl(icon: Notion.DatabaseObjectResponse['icon']) {
 }
 
 export function geDatabasetIdFromUrl(url: string) {
-  const regex = /\/([^/?]+)\?/;
+  const regex = /\/(?<databaseId>[^/?]+)\?/;
   const match = regex.exec(url);
-  return match?.[1] ? match[1] : null;
+  return match?.groups?.['databaseId'] ?? null;
 }

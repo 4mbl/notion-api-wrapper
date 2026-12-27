@@ -47,7 +47,6 @@ export default defineConfig({
       files: ['src/cli/index.ts'],
       rules: {
         'eslint/no-underscore-dangle': 'off',
-        'eslint/prefer-named-capture-group': 'off',
       },
     },
     {
@@ -86,7 +85,6 @@ export default defineConfig({
       rules: {
         'eslint/no-await-in-loop': 'off',
         'eslint/no-param-reassign': 'off',
-        'eslint/prefer-named-capture-group': 'off',
         'typescript/promise-function-async': 'off',
       },
     },
@@ -111,7 +109,6 @@ export default defineConfig({
         'eslint/no-param-reassign': 'off',
         'eslint/no-shadow': 'off',
         'eslint/no-underscore-dangle': 'off',
-        'eslint/prefer-named-capture-group': 'off',
         'eslint/prefer-template': 'off',
         'typescript/no-dynamic-delete': 'off',
         'typescript/no-unsafe-type-assertion': 'off',

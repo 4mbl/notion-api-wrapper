@@ -96,7 +96,7 @@ function parseRetryAfter(header: string | null): number | undefined {
     const delay = Number(value) * 1000;
     return Number.isSafeInteger(delay) ? delay : undefined;
   }
-  if (!/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.test(value)) {
+  if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.test(value)) {
     return undefined;
   }
 
