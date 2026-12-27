@@ -27,7 +27,6 @@ export function removeProps(
   options?: PropOptions,
 ): Notion.QueryDataSourceResponse | Notion.DataSourceObjectResponse {
   const removeMetadata: string[] = [];
-  const propsToRemove: string[] = [];
 
   if (options?.remove?.userIds) {
     removeMetadata.push('created_by', 'last_edited_by');
@@ -72,6 +71,7 @@ export function removeProps(
       }
       if (options?.remove?.customProps) {
         for (const prop of options.remove.customProps) {
+          // oxlint-disable-next-line typescript/no-dynamic-delete -- Remove caller-selected keys in place.
           delete item.properties[prop];
         }
       }
@@ -82,10 +82,8 @@ export function removeProps(
     // oxlint-disable-next-line typescript/no-explicit-any
     const removeMetadataFromPage = (obj: any) => {
       for (const prop of removeMetadata) {
+        // oxlint-disable-next-line typescript/no-dynamic-delete -- Remove metadata keys selected by the caller in place.
         delete obj[prop];
-      }
-      for (const prop of propsToRemove) {
-        delete obj.properties[prop];
       }
       return obj;
     };
@@ -99,10 +97,8 @@ export function removeProps(
     // oxlint-disable-next-line typescript/no-explicit-any
     const removeMetadataFromPage = (obj: any) => {
       for (const prop of removeMetadata) {
+        // oxlint-disable-next-line typescript/no-dynamic-delete -- Remove metadata keys selected by the caller in place.
         delete obj[prop];
-      }
-      for (const prop of propsToRemove) {
-        delete obj.properties[prop];
       }
       return obj;
     };
@@ -131,6 +127,7 @@ export function simplifyProps(data: any, options?: PropOptions) {
     if (options.simplifyProps && page.properties) {
       for (const prop of Object.keys(page.properties)) {
         page[prop] = simplifyProp(page.properties[prop], options);
+        // oxlint-disable-next-line typescript/no-dynamic-delete -- Remove the original property after moving its simplified value.
         delete page.properties[prop];
       }
       if (Object.keys(page.properties).length === 0) {

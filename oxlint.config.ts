@@ -62,7 +62,6 @@ export default defineConfig({
     {
       files: ['src/util.ts'],
       rules: {
-        'typescript/no-dynamic-delete': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
       },
     },
