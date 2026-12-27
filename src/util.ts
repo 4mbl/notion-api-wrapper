@@ -130,7 +130,7 @@ export function simplifyProps(data: any, options?: PropOptions) {
     }
 
     if (options.simplifyProps && page.properties) {
-      for (const prop in page.properties) {
+      for (const prop of Object.keys(page.properties)) {
         page[prop] = simplifyProp(page.properties[prop], options);
         delete page.properties[prop];
       }

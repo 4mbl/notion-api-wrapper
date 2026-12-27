@@ -68,7 +68,6 @@ export default defineConfig({
     {
       files: ['src/util.ts'],
       rules: {
-        'eslint/guard-for-in': 'off',
         'eslint/no-shadow': 'off',
         'eslint/no-underscore-dangle': 'off',
         'eslint/prefer-template': 'off',
