@@ -71,7 +71,6 @@ export default defineConfig({
         'eslint/no-underscore-dangle': 'off',
         'typescript/no-dynamic-delete': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
-        'unicorn/prefer-logical-operator-over-ternary': 'off',
       },
     },
   ],
