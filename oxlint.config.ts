@@ -9,7 +9,6 @@ export default defineConfig({
     {
       files: ['src/api/data-sources/query.ts'],
       rules: {
-        'eslint/no-await-in-loop': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
       },
     },
@@ -38,12 +37,6 @@ export default defineConfig({
       files: ['src/data-iterator.ts'],
       rules: {
         'typescript/no-unsafe-type-assertion': 'off',
-      },
-    },
-    {
-      files: ['src/internal/fetch-with-retry.ts'],
-      rules: {
-        'eslint/no-await-in-loop': 'off',
       },
     },
     {

@@ -73,6 +73,7 @@ export async function queryDataSource(
     | Notion.DataSourceObjectResponse
   )[] = [];
   do {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- The next request needs the cursor from the previous page.
     const { cursor, data, hasMore: pageHasMore } = await doQuery(nextCursor);
     nextCursor = cursor ?? undefined;
     hasMore = pageHasMore;

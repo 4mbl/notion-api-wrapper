@@ -58,12 +58,14 @@ async function fetchWithRetry(
   { retries, delay, jitter, retryAfterCapMs }: ResolvedRetryOptions,
 ): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Each attempt starts after the previous attempt and its backoff.
     const response = await request(input, init);
     if (attempt >= retries || !canRetry(response.status, readOnly)) {
       return response;
     }
 
     const retryAfter = parseRetryAfter(response.headers.get('Retry-After'));
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Release the response body before retrying.
     await response.body?.cancel();
 
     const waitMs =
@@ -74,6 +76,7 @@ async function fetchWithRetry(
       throw new RangeError('Retry delay must be finite and non-negative.');
     }
 
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Wait for backoff before the next attempt.
     await waitForRetry(waitMs);
   }
 }
@@ -108,6 +111,7 @@ async function waitForRetry(delayMs: number): Promise<void> {
   // A single timer cannot represent waits longer than MAX_TIMER_DELAY_MS.
   let remainingMs = delayMs;
   while (remainingMs > MAX_TIMER_DELAY_MS) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Wait for each timer segment in sequence.
     await new Promise<void>((resolve) =>
       setTimeout(resolve, MAX_TIMER_DELAY_MS),
     );
