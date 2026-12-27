@@ -35,12 +35,6 @@ export default defineConfig({
       },
     },
     {
-      files: ['src/cli/index.ts'],
-      rules: {
-        'eslint/no-underscore-dangle': 'off',
-      },
-    },
-    {
       files: ['src/data-iterator.ts'],
       rules: {
         'typescript/no-unsafe-type-assertion': 'off',
@@ -68,7 +62,6 @@ export default defineConfig({
     {
       files: ['src/util.ts'],
       rules: {
-        'eslint/no-underscore-dangle': 'off',
         'typescript/no-dynamic-delete': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
       },

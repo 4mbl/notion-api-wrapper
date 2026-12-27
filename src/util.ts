@@ -63,13 +63,12 @@ export function removeProps(
   if (options?.keep || options?.remove?.customProps) {
     for (const item of data.results) {
       if (options?.keep && options?.keep?.length > 0) {
-        item._properties = item.properties;
+        const originalProperties = item.properties;
         delete item.properties;
         item.properties = {};
         for (const keeper of options.keep) {
-          item.properties[keeper] = item._properties[keeper];
+          item.properties[keeper] = originalProperties[keeper];
         }
-        delete item._properties;
       }
       if (options?.remove?.customProps) {
         for (const prop of options.remove.customProps) {

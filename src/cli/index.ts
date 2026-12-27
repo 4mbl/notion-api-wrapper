@@ -41,7 +41,7 @@ export function extractPageId(input: string, options?: { noPrint?: boolean }) {
   }
 
   const pageId = input.replace(/.*(?<pageId>[0-9a-f]{32}).*/i, '$<pageId>');
-  const formattedId = _formatUuid(pageId);
+  const formattedId = formatUuid(pageId);
   if (!options?.noPrint) {
     console.log(formattedId);
   }
@@ -65,7 +65,7 @@ export function extractDatabaseId(
     return;
   }
 
-  const formattedId = _formatUuid(dbId);
+  const formattedId = formatUuid(dbId);
   if (!options?.noPrint) {
     console.log(formattedId);
   }
@@ -84,7 +84,7 @@ export function extractBlockId(
   const blockId = /#(?:block-)?(?<blockId>[0-9a-f]{32})/i.exec(urlWithBlock)
     ?.groups?.['blockId'];
   if (blockId) {
-    const formattedId = _formatUuid(blockId);
+    const formattedId = formatUuid(blockId);
     if (!options?.noPrint) {
       console.log(formattedId);
     }
@@ -94,7 +94,7 @@ export function extractBlockId(
   console.error('No block ID found');
 }
 
-function _formatUuid(input: string) {
+function formatUuid(input: string) {
   return input
     .toLowerCase()
     .replace(
