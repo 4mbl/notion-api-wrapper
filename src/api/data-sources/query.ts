@@ -73,10 +73,10 @@ export async function queryDataSource(
     | Notion.DataSourceObjectResponse
   )[] = [];
   do {
-    const response = await doQuery(nextCursor);
-    nextCursor = response.cursor ?? undefined;
-    hasMore = response.hasMore;
-    allResults.push(...response.data.results);
+    const { cursor, data, hasMore: pageHasMore } = await doQuery(nextCursor);
+    nextCursor = cursor ?? undefined;
+    hasMore = pageHasMore;
+    allResults.push(...data.results);
   } while (hasMore && allResults.length < limit);
 
   return { results: allResults, hasMore, cursor: nextCursor };

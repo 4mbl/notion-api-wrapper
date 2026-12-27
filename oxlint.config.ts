@@ -10,7 +10,6 @@ export default defineConfig({
       files: ['src/api/data-sources/query.ts'],
       rules: {
         'eslint/no-await-in-loop': 'off',
-        'eslint/prefer-destructuring': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
       },
     },
