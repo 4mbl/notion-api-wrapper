@@ -167,8 +167,8 @@ importers:
   .:
     devDependencies:
       '@4mbl/lint':
-        specifier: 1.0.0-beta.42
-        version: 1.0.0-beta.42(typescript@7.1.2)
+        specifier: 1.0.0-beta.43
+        version: 1.0.0-beta.43(typescript@7.1.2)
       '@4mbl/tsconfig':
         specifier: 5.0.0-beta.3
         version: 5.0.0-beta.3(typescript@7.1.2)
@@ -208,8 +208,8 @@ importers:
 
 packages:
 
-  '@4mbl/lint@1.0.0-beta.42':
-    resolution: {integrity: sha512-qsydYk1CQ0Ci05SBowmDWrVbz/ZpYoibx4/+nwHH4VuhG/Vzfq1lqC69gMMTdTBJ+Bqdh6yhTx4HV5xJxacwMQ==}
+  '@4mbl/lint@1.0.0-beta.43':
+    resolution: {integrity: sha512-aUq3pUkDbHDjAckgid1WtzEf985j1uXH3dYnCFT32jcPk4bNXtjj0nh8YZocx189R4jCN/ysaBjPXV8VBwfdJA==}
     hasBin: true
     peerDependencies:
       typescript: ^6.0.0 || ^7.1.0
@@ -1533,7 +1533,7 @@ packages:
 
 snapshots:
 
-  '@4mbl/lint@1.0.0-beta.42(typescript@7.1.2)':
+  '@4mbl/lint@1.0.0-beta.43(typescript@7.1.2)':
     dependencies:
       '@typescript/typescript6': 6.0.2
       oxlint: 1.97.0(oxlint-tsgolint@7.0.2009)

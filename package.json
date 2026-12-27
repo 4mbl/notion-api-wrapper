@@ -38,7 +38,7 @@
     "publish:stable": "pnpm run build && changeset publish"
   },
   "devDependencies": {
-    "@4mbl/lint": "1.0.0-beta.42",
+    "@4mbl/lint": "1.0.0-beta.43",
     "@4mbl/tsconfig": "5.0.0-beta.3",
     "@changesets/cli": "^3.2.0",
     "@types/node": "^24.2.0",
