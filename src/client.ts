@@ -91,11 +91,11 @@ export class NotionClient {
   readonly dataSources = {
     iterator: this.#iterateDataSource.bind(this),
 
-    retrieve: (
+    retrieve: async (
       id: Parameters<typeof retrieveDataSource>[0],
       options?: FetchOptions,
     ) => retrieveDataSource(id, this.#requestOptions(options, true)),
-    query: (
+    query: async (
       id: Parameters<typeof queryDataSource>[0],
       options?: Parameters<typeof queryDataSource>[1],
     ) =>
@@ -103,7 +103,7 @@ export class NotionClient {
         ...options,
         ...this.#requestOptions(options, true),
       }),
-    search: (
+    search: async (
       id: Parameters<typeof searchFromDataSource>[0],
       search: Parameters<typeof searchFromDataSource>[1],
       options?: Parameters<typeof searchFromDataSource>[2],
@@ -117,23 +117,23 @@ export class NotionClient {
   readonly pages = {
     builder: (id: string, options?: FetchOptions) =>
       new PageBuilder(id, this.#requestOptions(options)),
-    create: (body: Parameters<typeof createPage>[0], options?: FetchOptions) =>
+    create: async (body: Parameters<typeof createPage>[0], options?: FetchOptions) =>
       createPage(body, this.#requestOptions(options)),
-    retrieve: (
+    retrieve: async (
       id: Parameters<typeof retrievePage>[0],
       options?: FetchOptions,
     ) => retrievePage(id, this.#requestOptions(options, true)),
-    update: (
+    update: async (
       id: Parameters<typeof updatePage>[0],
       body: Parameters<typeof updatePage>[1],
       options?: FetchOptions,
     ) => updatePage(id, body, this.#requestOptions(options)),
-    move: (
+    move: async (
       id: Parameters<typeof movePage>[0],
       body: Parameters<typeof movePage>[1],
       options?: FetchOptions,
     ) => movePage(id, body, this.#requestOptions(options)),
-    trash: (id: Parameters<typeof trashPage>[0], options?: FetchOptions) =>
+    trash: async (id: Parameters<typeof trashPage>[0], options?: FetchOptions) =>
       trashPage(id, this.#requestOptions(options)),
   };
 }

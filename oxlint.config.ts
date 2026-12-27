@@ -41,12 +41,6 @@ export default defineConfig({
       },
     },
     {
-      files: ['src/client.ts'],
-      rules: {
-        'typescript/promise-function-async': 'off',
-      },
-    },
-    {
       files: ['src/data-iterator.ts'],
       rules: {
         'oxc/no-map-spread': 'off',
@@ -75,7 +69,6 @@ export default defineConfig({
       files: ['src/internal/fetch-with-retry.ts'],
       rules: {
         'eslint/no-await-in-loop': 'off',
-        'typescript/promise-function-async': 'off',
       },
     },
     {

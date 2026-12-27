@@ -13,7 +13,7 @@ export function withNotionRetries(
   readOnly: boolean | undefined,
   options: ResolvedRetryOptions,
 ): typeof fetch {
-  return (input, init) =>
+  return async (input, init) =>
     fetchWithRetry(
       request,
       input,
@@ -47,7 +47,7 @@ export function resolveRetryOptions(options: RetryOptions) {
 }
 
 export function getNotionFetch(options?: FetchOptions): typeof fetch {
-  return options?.fetch ?? ((input, init) => fetch(input, init));
+  return options?.fetch ?? (async (input, init) => fetch(input, init));
 }
 
 async function fetchWithRetry(
