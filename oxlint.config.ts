@@ -43,7 +43,6 @@ export default defineConfig({
     {
       files: ['src/data-iterator.ts'],
       rules: {
-        'oxc/no-map-spread': 'off',
         'typescript/no-non-null-assertion': 'off',
         'typescript/no-unsafe-type-assertion': 'off',
       },

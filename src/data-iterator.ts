@@ -76,11 +76,9 @@ export class NotionDataSource<
       return undefined;
     }
 
-    const columnsArray = Object.keys(this.#properties).map((key) => ({
-      ...this.#properties![key],
-    })) as Notion.GetDataSourceResponse['properties'][string][];
-
-    const primary = columnsArray.find((col) => col.type === 'title');
+    const primary = Object.values(this.#properties).find(
+      (property) => property.type === 'title',
+    );
     this.#primaryProperty = primary?.id;
     return this.#primaryProperty;
   }
