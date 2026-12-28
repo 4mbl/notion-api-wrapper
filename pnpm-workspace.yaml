@@ -4,6 +4,3 @@ allowBuilds:
 publicHoistPattern:
   - oxlint
   - oxlint-tsgolint
-
-minimumReleaseAgeExclude:
-  - '@4mbl/lint@1.0.0-beta.43'
