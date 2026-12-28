@@ -5,6 +5,7 @@ import {
   type NotionErrorResponse,
 } from '../../internal/errors.js';
 import { getNotionFetch } from '../../internal/fetch-with-retry.js';
+import { readNotionJson } from '../../internal/response-json.js';
 import type { QueryOptions } from '../../naw-types.js';
 import type * as Notion from '../../notion-types/index.js';
 
@@ -26,12 +27,9 @@ export async function retrieveDatabase(
   });
 
   if (!response.ok) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const errorJson: NotionErrorResponse = (await response.json()) as any;
+    const errorJson = await readNotionJson<NotionErrorResponse>(response);
     throw new NotionError(errorJson);
   }
 
-  const data = (await response.json()) as Notion.GetDatabaseResponse;
-
-  return data as Notion.DatabaseObjectResponse;
+  return readNotionJson<Notion.DatabaseObjectResponse>(response);
 }

@@ -20,6 +20,6 @@ export * from './data-iterator.js';
 export * from './util.js';
 
 // types
-export * from './naw-types.js';
-import * as NotionTypes from './notion-types/index.js';
-export type { NotionTypes };
+export type * from './naw-types.js';
+// oxlint-disable-next-line oxc/no-barrel-file -- This type-only export does not load modules at runtime.
+export type * as NotionTypes from './notion-types/index.js';

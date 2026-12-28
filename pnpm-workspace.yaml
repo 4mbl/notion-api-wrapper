@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: false
+
+publicHoistPattern:
+  - oxlint
+  - oxlint-tsgolint

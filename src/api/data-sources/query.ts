@@ -5,6 +5,7 @@ import {
   type NotionErrorResponse,
 } from '../../internal/errors.js';
 import { getNotionFetch } from '../../internal/fetch-with-retry.js';
+import { readNotionJson } from '../../internal/response-json.js';
 import type { QueryOptions } from '../../naw-types.js';
 import type * as Notion from '../../notion-types/index.js';
 import { processQueryData } from '../../util.js';
@@ -50,12 +51,11 @@ export async function queryDataSource(
     );
 
     if (!response.ok) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const errorJson: NotionErrorResponse = (await response.json()) as any;
+      const errorJson = await readNotionJson<NotionErrorResponse>(response);
       throw new NotionError(errorJson);
     }
 
-    const data = (await response.json()) as Notion.QueryDataSourceResponse;
+    const data = await readNotionJson<Notion.QueryDataSourceResponse>(response);
 
     return {
       data: processQueryData(data, options?.propOptions),
@@ -65,19 +65,19 @@ export async function queryDataSource(
   };
 
   let nextCursor: string | undefined = options?.cursor ?? undefined;
-  // eslint-disable-next-line no-useless-assignment
   let hasMore = true;
-  const allResults: Array<
+  const allResults: (
     | Notion.PageObjectResponse
     | Notion.PartialPageObjectResponse
     | Notion.PartialDataSourceObjectResponse
     | Notion.DataSourceObjectResponse
-  > = [];
+  )[] = [];
   do {
-    const response = await doQuery(nextCursor);
-    nextCursor = response.cursor ?? undefined;
-    hasMore = response.hasMore;
-    allResults.push(...response.data.results);
+    // oxlint-disable-next-line eslint/no-await-in-loop -- The next request needs the cursor from the previous page.
+    const { cursor, data, hasMore: pageHasMore } = await doQuery(nextCursor);
+    nextCursor = cursor ?? undefined;
+    hasMore = pageHasMore;
+    allResults.push(...data.results);
   } while (hasMore && allResults.length < limit);
 
   return { results: allResults, hasMore, cursor: nextCursor };

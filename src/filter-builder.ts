@@ -5,7 +5,7 @@ export type BuiltFilter = Notion.QueryDataSourceParameters['filter'];
 type NestableFilter = Filter | BuiltFilter;
 
 export class FilterBuilder {
-  #filters: NestableFilter[];
+  readonly #filters: NestableFilter[];
 
   get filters() {
     return this.#filters;
@@ -16,12 +16,15 @@ export class FilterBuilder {
   }
 
   addFilter(filter: NestableFilter | undefined) {
-    if (filter) this.#filters.push(filter);
+    if (filter) {
+      this.#filters.push(filter);
+    }
     return this;
   }
 
   build(operator: 'AND' | 'OR'): BuiltFilter | undefined {
     if (this.#filters.length === 0) {
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- A builder with no filters returns {}, which the request type excludes.
       return {} as BuiltFilter;
     }
 
@@ -29,6 +32,7 @@ export class FilterBuilder {
       return this.#filters[0];
     }
 
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The request type limits nesting, but the builder accepts any built filter.
     return {
       [operator.toLowerCase()]: this.#filters,
     } as BuiltFilter;
@@ -42,8 +46,7 @@ type EmptyObject = Record<string, never>;
 type ExistencePropertyFilter = { is_empty: true } | { is_not_empty: true };
 
 type StringContainmentFilter =
-  | { contains: string }
-  | { does_not_contain: string };
+  { contains: string } | { does_not_contain: string };
 
 type TextPropertyFilter =
   | StringContainmentFilter
@@ -92,8 +95,7 @@ export type FormulaFilter =
   | { string: TextPropertyFilter };
 
 export type MultiSelectFilter =
-  | StringContainmentFilter
-  | ExistencePropertyFilter;
+  StringContainmentFilter | ExistencePropertyFilter;
 
 export type NumberFilter =
   | ({ equals: number } | { does_not_equal: number })
@@ -115,14 +117,10 @@ export type RollupFilter =
 export type RichTextFilter = TextPropertyFilter | ExistencePropertyFilter;
 
 export type SelectFilter =
-  | { equals: string }
-  | { does_not_equal: string }
-  | ExistencePropertyFilter;
+  { equals: string } | { does_not_equal: string } | ExistencePropertyFilter;
 
 export type StatusFilter =
-  | { equals: string }
-  | { does_not_equal: string }
-  | ExistencePropertyFilter;
+  { equals: string } | { does_not_equal: string } | ExistencePropertyFilter;
 
 export type IdFilter = NumberFilter;
 

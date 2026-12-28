@@ -5,6 +5,7 @@ import {
   type NotionErrorResponse,
 } from '../../internal/errors.js';
 import { getNotionFetch } from '../../internal/fetch-with-retry.js';
+import { readNotionJson } from '../../internal/response-json.js';
 import type { QueryOptions } from '../../naw-types.js';
 import type * as Notion from '../../notion-types/index.js';
 import { processQueryData } from '../../util.js';
@@ -39,23 +40,6 @@ export async function searchFromDataSource(
   const apiKey = getApiKey(options);
   const request = getNotionFetch(options);
 
-  const convertMatchType = (matchType: MatchType) => {
-    switch (matchType) {
-      case 'equals':
-        return 'equals';
-      case 'contains':
-        return 'contains';
-      case 'startsWith':
-        return 'starts_with';
-      case 'endsWith':
-        return 'ends_with';
-      case 'notEquals':
-        return 'does_not_equal';
-      case 'notContains':
-        return 'does_not_contain';
-    }
-  };
-
   const response = await request(
     `https://api.notion.com/v1/data_sources/${id}/query`,
     {
@@ -77,12 +61,35 @@ export async function searchFromDataSource(
   );
 
   if (!response.ok) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const errorJson: NotionErrorResponse = (await response.json()) as any;
+    const errorJson = await readNotionJson<NotionErrorResponse>(response);
     throw new NotionError(errorJson);
   }
 
-  const data = (await response.json()) as Notion.QueryDataSourceResponse;
+  const data = await readNotionJson<Notion.QueryDataSourceResponse>(response);
 
   return processQueryData(data, options?.propOptions);
+}
+
+function convertMatchType(matchType: MatchType) {
+  switch (matchType) {
+    case 'equals': {
+      return 'equals';
+    }
+    case 'contains': {
+      return 'contains';
+    }
+    case 'startsWith': {
+      return 'starts_with';
+    }
+    case 'endsWith': {
+      return 'ends_with';
+    }
+    case 'notEquals': {
+      return 'does_not_equal';
+    }
+    case 'notContains': {
+      return 'does_not_contain';
+    }
+    // no default
+  }
 }

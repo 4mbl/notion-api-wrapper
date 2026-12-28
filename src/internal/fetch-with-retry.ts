@@ -1,7 +1,7 @@
 import type { FetchOptions, RetryOptions } from '../naw-types.js';
 
 const DEFAULT_RETRIES = 2;
-const INITIAL_RETRY_DELAY_MS = 1_000;
+const INITIAL_RETRY_DELAY_MS = 1000;
 const RETRY_JITTER_RATIO = 0.25;
 const DEFAULT_RETRY_AFTER_CAP_MS = 60_000;
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
@@ -13,7 +13,7 @@ export function withNotionRetries(
   readOnly: boolean | undefined,
   options: ResolvedRetryOptions,
 ): typeof fetch {
-  return (input, init) =>
+  return async (input, init) =>
     fetchWithRetry(
       request,
       input,
@@ -47,7 +47,7 @@ export function resolveRetryOptions(options: RetryOptions) {
 }
 
 export function getNotionFetch(options?: FetchOptions): typeof fetch {
-  return options?.fetch ?? ((input, init) => fetch(input, init));
+  return options?.fetch ?? (async (input, init) => fetch(input, init));
 }
 
 async function fetchWithRetry(
@@ -58,12 +58,14 @@ async function fetchWithRetry(
   { retries, delay, jitter, retryAfterCapMs }: ResolvedRetryOptions,
 ): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Each attempt starts after the previous attempt and its backoff.
     const response = await request(input, init);
     if (attempt >= retries || !canRetry(response.status, readOnly)) {
       return response;
     }
 
     const retryAfter = parseRetryAfter(response.headers.get('Retry-After'));
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Release the response body before retrying.
     await response.body?.cancel();
 
     const waitMs =
@@ -74,6 +76,7 @@ async function fetchWithRetry(
       throw new RangeError('Retry delay must be finite and non-negative.');
     }
 
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Wait for backoff before the next attempt.
     await waitForRetry(waitMs);
   }
 }
@@ -89,12 +92,16 @@ function canRetry(status: number, readOnly: boolean): boolean {
 
 function parseRetryAfter(header: string | null): number | undefined {
   const value = header?.trim();
-  if (!value) return undefined;
+  if (!value) {
+    return undefined;
+  }
   if (/^\d+$/.test(value)) {
-    const delay = Number(value) * 1_000;
+    const delay = Number(value) * 1000;
     return Number.isSafeInteger(delay) ? delay : undefined;
   }
-  if (!/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.test(value)) return undefined;
+  if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.test(value)) {
+    return undefined;
+  }
 
   const date = Date.parse(value);
   return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
@@ -102,11 +109,13 @@ function parseRetryAfter(header: string | null): number | undefined {
 
 async function waitForRetry(delayMs: number): Promise<void> {
   // A single timer cannot represent waits longer than MAX_TIMER_DELAY_MS.
-  while (delayMs > MAX_TIMER_DELAY_MS) {
+  let remainingMs = delayMs;
+  while (remainingMs > MAX_TIMER_DELAY_MS) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Wait for each timer segment in sequence.
     await new Promise<void>((resolve) =>
       setTimeout(resolve, MAX_TIMER_DELAY_MS),
     );
-    delayMs -= MAX_TIMER_DELAY_MS;
+    remainingMs -= MAX_TIMER_DELAY_MS;
   }
-  await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
+  await new Promise<void>((resolve) => setTimeout(resolve, remainingMs));
 }
