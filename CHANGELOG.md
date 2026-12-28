@@ -1,5 +1,11 @@
 # notion-api-wrapper
 
+## 6.1.0-beta.4
+
+### Minor Changes
+
+- afb815b: `FilterBuilder.build()` now returns `undefined` when no filters have been added. This lets JSON serialization omit the `filter` field, as documented by Notion for unfiltered queries.
+
 ## 6.1.0-beta.3
 
 ### Minor Changes
